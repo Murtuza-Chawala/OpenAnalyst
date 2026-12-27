@@ -2,28 +2,49 @@
 
 How well language models answer questions about a dataset, where they fail, and which prompt options help them.
 
-Measured on 2026-12-25 and 26. The local models ran with Ollama on GitHub-hosted runners (CPU only). Every setup ran **three times**, unless a table says otherwise; the tables show the mean and the lowest and highest run. [Raw numbers](https://github.com/Slok9931/OpenAnalyst/blob/main/backend/benchmarks/results.json), runs: [now](https://github.com/Slok9931/OpenAnalyst/actions/runs/51730751860), [before the vague check](https://github.com/Slok9931/OpenAnalyst/actions/runs/51730401392), [joins](https://github.com/Slok9931/OpenAnalyst/actions/runs/51732205180).
+Measured from 2026-12-25 to 27. The local models ran with Ollama on GitHub-hosted runners (CPU only). Every setup ran **three times**, unless a table says otherwise; the tables show the mean and the lowest and highest run. [Raw numbers](https://github.com/Slok9931/OpenAnalyst/blob/main/backend/benchmarks/results.json), runs: [messy and untidy data](https://github.com/Slok9931/OpenAnalyst/actions/runs/52085693930), [tidy data](https://github.com/Slok9931/OpenAnalyst/actions/runs/51730751860), [joins](https://github.com/Slok9931/OpenAnalyst/actions/runs/51732205180), [before the vague check](https://github.com/Slok9931/OpenAnalyst/actions/runs/51730401392).
 
 ## Scores
 
-| Model | Tidy data (48) | Messy data (26) | Joins (14) | Vague questions (22) |
-|---|---|---|---|---|
-| `qwen2.5-coder:1.5b` | 74% (34 to 36) | 23% (6 to 6) | 45% (6 to 7) | 22/22 |
-| `qwen2.5-coder:3b` | 80% (36 to 40) | 44% (11 to 12) | 45% (6 to 7) | 22/22 |
-| `qwen2.5-coder:7b` | 81% (38 to 39) | 53% (13 to 14) | 79% (11 to 11) | 22/22 |
-| `llama3.1:8b` | 76% (36 to 37) | 44% (11 to 12) | 55% (7 to 8) | 22/22 |
+| Model | Tidy data (48) | Messy data (26) | Untidy values (12) | Joins (14) | Vague questions (22) |
+|---|---|---|---|---|---|
+| `qwen2.5-coder:1.5b` | 74% (34 to 36) | 24% (6 to 7) | 22% (2 to 4) | 45% (6 to 7) | 22/22 |
+| `qwen2.5-coder:3b` | 80% (36 to 40) | 60% (15 to 16) | 67% (8 to 8) | 45% (6 to 7) | 22/22 |
+| `qwen2.5-coder:7b` | 81% (38 to 39) | 62% (16 to 16) | 92% (11 to 11) | 79% (11 to 11) | 22/22 |
+| `llama3.1:8b` | 76% (36 to 37) | 62% (16 to 16) | 81% (9 to 10) | 55% (7 to 8) | 22/22 |
 
 A question passes if the **executed result** matches the known rows, whatever the SQL looks like. A vague question passes if the app asks what is meant.
 
 - **Tidy data**: five clean tables, such as orders and employees.
 - **Messy data**: a clinic, a truck fleet, a factory and a charity, made to look like real exports: cryptic column names, codes, `$` signs and stray spaces in values, `-999` for missing, a total row among the data, a month in each column.
+- **Untidy values**: the returns of a shop. Every question needs values that were typed in several ways (`Harbour`, `HARBOUR`, `Old Town` with a space after it) or amounts stored as text (`€1,250.90`, `15%`).
 - **Joins**: questions that need two or more files of one club.
 
-Good scores on tidy data say little about real files: the same models lose 28 to 51 points on the messy ones.
+Good scores on tidy data say little about real files: the same models lose 14 to 49 points on the messy ones.
+
+## Data that needs cleaning, before and after
+
+The app used to trim values before it showed them to a model, so `Cardiology` appeared twice in the list and nothing said that one of them ends with a space. Now it finds such columns itself and gives the model the expression to use, for example `LOWER(TRIM("Dept."))`. Tables without such columns get the same prompt as before.
+
+| Model | Untidy values before | after | Messy data before | after |
+|---|---|---|---|---|
+| `qwen2.5-coder:1.5b` | 8% | 22% | 23% | 24% |
+| `qwen2.5-coder:3b` | 0% | 67% | 44% | 60% |
+| `qwen2.5-coder:7b` | 8% | 92% | 53% | 62% |
+| `llama3.1:8b` | 8% | 81% | 44% | 62% |
+| `gpt-oss-20b` (hosted, 2 runs) | 25% | 100% | 77% | not measured yet |
+| `gpt-oss-120b` (hosted, 2 runs) | 42% | 100% | 81% | not measured yet |
+| `qwen3.8-27b` (hosted, 2 runs) | 42% | 100% | 85% | not measured yet |
+
+Runs on untidy values: [before](https://github.com/Slok9931/OpenAnalyst/actions/runs/52074911749), [before, hosted](https://github.com/Slok9931/OpenAnalyst/actions/runs/52083026467), [after](https://github.com/Slok9931/OpenAnalyst/actions/runs/52085693930), [after, hosted](https://github.com/Slok9931/OpenAnalyst/actions/runs/52086053737).
+
+- **The questions on untidy values were written before any model was tried on them**, so the advice was not made to fit them. One later fix came from looking at the answers: a query that shows `LOWER(clerk) AS clerk` and groups by `clerk` is now grouped by what it shows. It changed 4 of the 1,715 queries on record, all from wrong to right.
+- **They test one thing.** 100% means that a model follows the advice, not that it is always right.
+- **The smallest model** mostly ignores the advice.
 
 ## Hosted models
 
-On the messy data only, because Groq's free plan allows 100 requests a day for each model and one run takes about 55.
+Groq's free plan allows 100 requests a day for each model, so hosted models were only measured on messy data and untidy values. The scores on messy data are from **before** the advice on cleaning.
 
 | Model on Groq | Runs | Messy data (26) | Vague questions (12) | List price of one run |
 |---|---|---|---|---|
@@ -31,10 +52,10 @@ On the messy data only, because Groq's free plan allows 100 requests a day for e
 | `gpt-oss-120b` | 3 | 81% (21 to 21) | 12/12 | $0.02 |
 | `gpt-oss-20b` | 3 | 77% (20 to 20) | 12/12 | $0.01 |
 
-The best local model reaches 53% here. The gaps between the three are one question each, which is too little to rank them.
+The gaps between the three are one question each, which is too little to rank them.
 
-- **What they miss:** the same few questions every time. 23 of the 41 failures are values that were not cleaned, such as department names with stray spaces, and 12 are filters.
-- **Rate limits:** Groq refused one request in the second Qwen run, which counts as wrong. Two more Qwen runs lost four and [three](https://github.com/Slok9931/OpenAnalyst/actions/runs/51931670673) questions that way (each scored 20 of 26) and are left out. Every question that Qwen did answer had the same result in all four runs.
+- **What they missed:** the same few questions every time. 23 of the 41 failures were values that were not cleaned, such as department names with stray spaces, and 12 were filters.
+- **Rate limits:** Groq refused one request in the second Qwen run, which counts as wrong. Two more Qwen runs lost four and [three](https://github.com/Slok9931/OpenAnalyst/actions/runs/51931670673) questions that way (each scored 20 of 26) and are left out. Every question that Qwen did answer had the same result in all four runs. The benchmark now waits and asks such a question again.
 - **Runs:** [1](https://github.com/Slok9931/OpenAnalyst/actions/runs/51734240584), [2](https://github.com/Slok9931/OpenAnalyst/actions/runs/51735862955), [3](https://github.com/Slok9931/OpenAnalyst/actions/runs/51756915368), [4](https://github.com/Slok9931/OpenAnalyst/actions/runs/51844092911), [5](https://github.com/Slok9931/OpenAnalyst/actions/runs/51886168443)
 
 ## Why answers fail
@@ -43,14 +64,14 @@ These are the local models.
 
 The first difference between the model's query and the reference query, counted over all three runs. It is a lead for a person, not a proof.
 
-| Messy data | 1.5b | 3b | 7b | llama 8b | All |
-|---|---|---|---|---|---|
-| Wrong or missing filter | 17 | 24 | 9 | 18 | 68 |
-| Values not cleaned (spaces, case, symbols) | 12 | 15 | 6 | 9 | 42 |
-| No query that runs | 27 | 0 | 6 | 6 | 39 |
-| Wrong calculation | 3 | 3 | 10 | 11 | 27 |
-| Wrong column or grouping | 1 | 2 | 0 | 0 | 3 |
-| Other | 0 | 0 | 6 | 0 | 6 |
+| Messy data | 1.5b | 3b | 7b | llama 8b | All | Before the advice |
+|---|---|---|---|---|---|---|
+| Wrong or missing filter | 23 | 23 | 9 | 21 | 76 | 68 |
+| No query that runs | 21 | 1 | 6 | 3 | 31 | 39 |
+| Wrong calculation | 3 | 4 | 6 | 6 | 19 | 27 |
+| Values not cleaned (spaces, case, symbols) | 9 | 3 | 0 | 0 | 12 | 42 |
+| Wrong column or grouping | 3 | 0 | 0 | 0 | 3 | 3 |
+| Other | 0 | 0 | 9 | 0 | 9 | 6 |
 
 On tidy data the filter also leads (46 of the 130 failures), followed by the grouping and the calculation (22 each). For joins, most failures are queries that never ran (44 of 74).
 
@@ -89,7 +110,7 @@ Options that lowered the score stay available for experiments and are off by def
 ## Known limits
 
 - **The messy tables are made up.** They copy problems of real exports, but no list of problems is complete.
-- **Hosted models were only measured on messy data**, and from one provider.
+- **Hosted models were not measured on tidy data or joins**, and come from one provider.
 - **Small differences are noise.** Runs of the same setup differ by up to 4 questions.
 - **Not measured on their own:** the improved schema context, which is in every row above, and the backup model.
 - **Latency is not listed**, because shared runners vary too much.
@@ -114,7 +135,7 @@ A 7B model needs about 16 GB of RAM to run comfortably next to other apps. On a 
 ## When you change a prompt
 
 1. A backend test fails, because the prompts no longer match the ones that were measured.
-2. Start the **Benchmark** workflow from the Actions tab, on your branch, with the suites `standard hard tables`. It runs each model three times.
+2. Start the **Benchmark** workflow from the Actions tab, on your branch, with the suites `standard hard untidy tables`. It runs each model three times.
 3. Download the reports with `gh run download <run id> -D <folder>`. `python -m benchmarks.collect <folder>` prints the tables, and `--json` the numbers to record.
 4. Update `benchmarks/results.json` and this page with the new numbers. `python -m benchmarks.fingerprint` prints the new `prompt_fingerprint`.
 

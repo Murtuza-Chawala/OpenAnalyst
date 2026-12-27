@@ -12,7 +12,7 @@ from uuid import uuid4
 
 from pydantic import BaseModel
 
-from app.api.v1.ask import add_tables, check_and_run, schema_and_columns
+from app.api.v1.ask import add_tables, execute_sql, schema_and_columns
 from app.data.dataset_checks import build_profile_with_checks
 from app.data.duckdb_store import convert_to_parquet
 from app.data.query_runner import QueryExecutionError, QueryResult, read_column_types
@@ -255,7 +255,7 @@ async def _answer(
         return
 
     async def execute(candidate: str) -> tuple[str, QueryResult]:
-        return await asyncio.to_thread(check_and_run, candidate, columns, dataset.path, others)
+        return await execute_sql(candidate, columns, dataset.path, None, others)
 
     outcome = Outcome()
     async for step in answer_in_tiers(

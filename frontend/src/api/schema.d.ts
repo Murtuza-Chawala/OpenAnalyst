@@ -1651,6 +1651,8 @@ export interface components {
             outlier_columns?: components["schemas"]["OutlierColumn"][];
             /** Mixed Type Columns */
             mixed_type_columns?: components["schemas"]["MixedTypeColumn"][];
+            /** Untidy Columns */
+            untidy_columns?: components["schemas"]["UntidyColumn"][];
         };
         /** DatasetColumnItem */
         DatasetColumnItem: {
@@ -2667,6 +2669,37 @@ export interface components {
              * @description Share of non-null values, from 0 to 100
              */
             pct: number;
+        };
+        /**
+         * UntidyColumn
+         * @description A text column whose values need cleaning before they are compared or added up.
+         */
+        UntidyColumn: {
+            /** Name */
+            name: string;
+            /**
+             * Distinct Count
+             * @description Distinct values once spaces and case are ignored
+             */
+            distinct_count: number;
+            /**
+             * Spaces
+             * @description Some values have spaces around them
+             * @default false
+             */
+            spaces: boolean;
+            /**
+             * Spellings
+             * @description Some values differ only in letter case
+             * @default false
+             */
+            spellings: boolean;
+            /**
+             * Numbers
+             * @description Numbers with symbols, stored as text
+             * @default false
+             */
+            numbers: boolean;
         };
         /** Usage */
         Usage: {

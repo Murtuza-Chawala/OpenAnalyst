@@ -21,6 +21,8 @@ class ColumnSummary(BaseModel):
     enum_values: list[JsonScalar] | None = None
     sample_values: list[JsonScalar] | None = None
     warnings: list[str] | None = None
+    # The expression that cleans the values, for a column marked as untidy.
+    untidy: str | None = None
 
 
 class SchemaSummary(BaseModel):

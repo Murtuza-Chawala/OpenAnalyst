@@ -95,6 +95,26 @@ def test_the_profile_shows_nothing_personal(tmp_path: Path) -> None:
     assert "PERSON_1" in text and "'x'" in text
 
 
+def test_hidden_columns_get_no_advice_on_cleaning(tmp_path: Path) -> None:
+    """A placeholder stands for one spelling, so LOWER(name) = 'PERSON_1' would find nothing."""
+    path = tmp_path / "d.parquet"
+    duckdb.sql(
+        "COPY (SELECT * FROM (VALUES ('Ana Silva', 'ana@shop.example', 'x'), "
+        "('ana silva', 'ANA@shop.example', 'X')) AS t(name, contact, city)) "
+        f"TO '{path}' (FORMAT parquet)"
+    )
+    profile = build_profile_with_checks(path)
+    assert profile is not None
+    marked = [item["name"] for item in profile["checks"]["untidy_columns"]]
+    assert marked == ["name", "contact", "city"]
+
+    # "contact" was not chosen, but its addresses are hidden all the same.
+    columns = dict.fromkeys(("name", "contact", "city"), "VARCHAR")
+    hidden = Masker(["name"], columns, profile).profile(profile)
+
+    assert [item["name"] for item in hidden["checks"]["untidy_columns"]] == ["city"]
+
+
 def test_results_hide_text_under_any_alias_and_can_be_restored() -> None:
     masker = Masker(["name"], COLUMNS)
     result = QueryResult(

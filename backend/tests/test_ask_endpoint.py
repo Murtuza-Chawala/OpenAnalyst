@@ -239,3 +239,23 @@ def test_an_unusable_fallback_is_rejected_up_front(client: TestClient, fake: Fak
     )
 
     assert response.status_code == 422 and not fake.routing
+
+
+def test_the_model_is_told_how_to_clean_untidy_columns(
+    client: TestClient, fake: FakeClient
+) -> None:
+    headers = sign_up(client, "a@example.com")
+    rows = b"dept,fee\nCardiology ,$10.00\ncardiology,$20.00\nRadiology,$5.00\n"
+    created = client.post(
+        "/api/v1/datasets", headers=headers, files={"file": ("d.csv", rows, "text/csv")}
+    )
+    total = "SUM(TRY_CAST(REGEXP_REPLACE(\"fee\", '[^0-9.-]', '', 'g') AS DOUBLE)) AS total"
+    query = f'SELECT LOWER(TRIM("dept")) AS dept, {total} FROM dataset GROUP BY 1 ORDER BY 1'
+    fake.replies = [query, "Cardiology."]
+
+    events = ask(client, headers, created.json()["id"])
+
+    prompt = "\n".join(message.content for message in fake.requests[0].messages)
+    assert '[untidy: use LOWER(TRIM("dept"))]' in prompt and 'marked "untidy"' in prompt
+    result = next(data for name, data in events if name == "result")
+    assert result["rows"] == [["cardiology", 30.0], ["radiology", 5.0]]

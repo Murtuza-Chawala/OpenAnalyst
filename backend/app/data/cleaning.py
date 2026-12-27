@@ -22,7 +22,7 @@ MAX_SPELLING_VALUES = 1000
 ORDER: tuple[Operation, ...] = get_args(Operation)
 _INTEGERS = {"TINYINT", "SMALLINT", "INTEGER", "BIGINT", "HUGEINT"}
 
-_NUMBER = r"[-+]?\s*[$€£¥₹]?\s*[-+]?(\d{1,3}(,\d{3})+|\d+)?(\.\d+)?\s*%?"
+NUMBER_PATTERN = r"[-+]?\s*[$€£¥₹]?\s*[-+]?(\d{1,3}(,\d{3})+|\d+)?(\.\d+)?\s*%?"
 
 
 class CleaningError(ValueError):
@@ -66,7 +66,7 @@ def _replacement(step: CleaningStep, column: str, dtype: str, table: str) -> str
         digits = f"regexp_replace({column}, '[^0-9.+-]', '', 'g')"
         # TRY_CAST turns what the pattern lets through but is no number, such as "$", into NULL.
         return (
-            f"CASE WHEN regexp_full_match(trim({column}), '{_NUMBER}') "
+            f"CASE WHEN regexp_full_match(trim({column}), '{NUMBER_PATTERN}') "
             f"THEN TRY_CAST({digits} AS DOUBLE) END"
         )
     if step.operation == "convert_to_date":

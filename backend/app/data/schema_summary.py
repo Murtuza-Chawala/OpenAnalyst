@@ -16,7 +16,12 @@ from typing import Any, Literal
 
 from pydantic import ValidationError
 
-from app.schemas.dataset_checks import DatasetChecks, MixedTypeColumn, OutlierColumn
+from app.schemas.dataset_checks import (
+    DatasetChecks,
+    MixedTypeColumn,
+    OutlierColumn,
+    UntidyColumn,
+)
 from app.schemas.profile import ColumnProfile, DatasetProfile, JsonScalar, SemanticType
 from app.schemas.schema_summary import ColumnSummary, SchemaSummary, SummaryDetailLevel
 
@@ -83,6 +88,8 @@ STOP_WORDS = frozenset(
 )
 
 OutputFormat = Literal["text", "json"]
+# How a column that needs cleaning is marked. The prompt has a rule for it.
+UNTIDY_MARK = "[untidy: use "
 
 _DETAIL_LEVELS: tuple[SummaryDetailLevel, ...] = ("full", "compact", "minimal")
 _CONTROL_CHARS = re.compile(r"[\x00-\x1f\x7f]+")
@@ -205,12 +212,37 @@ class _ChecksIndex:
             self.high_cardinality: set[str] = set()
             self.outliers: dict[str, OutlierColumn] = {}
             self.mixed_types: dict[str, MixedTypeColumn] = {}
+            self.untidy: dict[str, UntidyColumn] = {}
             return
         self.empty = set(checks.empty_columns)
         self.constant = {item.name for item in checks.constant_columns}
         self.high_cardinality = {item.name for item in checks.high_cardinality_columns}
         self.outliers = {item.name: item for item in checks.outlier_columns}
         self.mixed_types = {item.name: item for item in checks.mixed_type_columns}
+        self.untidy = {item.name: item for item in checks.untidy_columns}
+
+
+def _tidy_expression(untidy: UntidyColumn) -> str | None:
+    """The SQL to use instead of the bare column."""
+    if _sanitize_text(untidy.name, 100) != untidy.name:
+        return None  # The name is not shown as it is, so the expression would not run.
+    name = '"' + untidy.name.replace('"', '""') + '"'
+    if untidy.numbers:
+        return f"TRY_CAST(REGEXP_REPLACE({name}, '[^0-9.-]', '', 'g') AS DOUBLE)"
+    if untidy.spaces:
+        name = f"TRIM({name})"
+    return f"LOWER({name})" if untidy.spellings else name
+
+
+def _tidy_values(values: list[JsonScalar] | None, untidy: UntidyColumn) -> list[JsonScalar] | None:
+    """The values as the expression gives them, each one once."""
+    if values is None or untidy.numbers:
+        return values
+    tidied = [
+        value.strip().lower() if untidy.spellings and isinstance(value, str) else value
+        for value in values
+    ]
+    return list(dict.fromkeys(tidied))
 
 
 def _column_warnings(
@@ -292,11 +324,14 @@ def _build_column_summary(
     index: _ChecksIndex,
     descriptions: Mapping[str, str],
 ) -> ColumnSummary:
+    untidy = index.untidy.get(column.name)
+    expression = _tidy_expression(untidy) if untidy else None
     if detail_level == "minimal":
         return ColumnSummary(
             name=column.name,
             dtype=column.dtype,
             semantic_type=column.semantic_type,
+            untidy=expression,
         )
 
     description = descriptions.get(column.name)
@@ -315,6 +350,7 @@ def _build_column_summary(
         distinct_count=column.distinct_count,
         distinct_is_approximate=True if column.distinct_is_approximate else None,
         warnings=warnings or None,
+        untidy=expression,
     )
 
     if column.semantic_type in {"numeric", "currency"}:
@@ -329,6 +365,11 @@ def _build_column_summary(
     summary.enum_values = enum_values
     if detail_level == "full":
         summary.sample_values = _extract_sample_values(column, enum_values is not None)
+    if untidy and expression:
+        summary.enum_values = _tidy_values(summary.enum_values, untidy)
+        summary.sample_values = _tidy_values(summary.sample_values, untidy)
+        if not untidy.numbers:
+            summary.distinct_count, summary.distinct_is_approximate = untidy.distinct_count, None
     return summary
 
 
@@ -489,6 +530,8 @@ def _format_column_line(column: ColumnSummary) -> str:
     line = f"{header}: {', '.join(parts)}" if parts else header
     if column.warnings:
         line += f" [{', '.join(column.warnings)}]"
+    if column.untidy:
+        line += f" {UNTIDY_MARK}{column.untidy}]"
     if column.description:
         line += f" — {column.description}"
     return line

@@ -32,6 +32,16 @@ class MixedTypeColumn(BaseModel):
     examples: list[str] = Field(description="Sample values from the minority kind")
 
 
+class UntidyColumn(BaseModel):
+    """A text column whose values need cleaning before they are compared or added up."""
+
+    name: str
+    distinct_count: int = Field(description="Distinct values once spaces and case are ignored")
+    spaces: bool = Field(default=False, description="Some values have spaces around them")
+    spellings: bool = Field(default=False, description="Some values differ only in letter case")
+    numbers: bool = Field(default=False, description="Numbers with symbols, stored as text")
+
+
 class DatasetChecks(BaseModel):
     version: int
     row_count: int
@@ -43,3 +53,4 @@ class DatasetChecks(BaseModel):
     high_cardinality_columns: list[HighCardinalityColumn] = Field(default_factory=list)
     outlier_columns: list[OutlierColumn] = Field(default_factory=list)
     mixed_type_columns: list[MixedTypeColumn] = Field(default_factory=list)
+    untidy_columns: list[UntidyColumn] = Field(default_factory=list)

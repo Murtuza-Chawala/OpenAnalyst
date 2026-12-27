@@ -231,6 +231,12 @@ class Masker:
             if kind:
                 column.update(dict.fromkeys(("mean", "std", "q25", "median", "q75")))
             columns.append(column)
+        # A placeholder stands for one exact spelling, so it cannot be compared in lower case.
+        hidden = {
+            new["name"]
+            for old, new in zip(profile["columns"], columns, strict=True)
+            if any((old.get(k) or []) != new[k] for k in ("sample_values", "top_values"))
+        }
         masked = {**profile, "columns": columns}
         if profile.get("checks"):
             checks = dict(profile["checks"])
@@ -245,6 +251,11 @@ class Masker:
                     }
                     for item in kept
                 ]
+            checks["untidy_columns"] = [
+                item
+                for item in checks.get("untidy_columns") or []
+                if item["name"] not in hidden and item["name"].lower() not in self.kinds
+            ]
             masked["checks"] = checks
         return masked
 
