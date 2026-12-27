@@ -40,7 +40,7 @@ from app.data.conversations import (
     pending_clarification,
     recent_turns,
 )
-from app.data.dataset_checks import build_profile_with_checks
+from app.data.dataset_checks import build_profile_with_checks, with_untidy_columns
 from app.data.feedback import own_examples
 from app.data.metrics import metrics_for
 from app.data.pii import Masker
@@ -56,6 +56,7 @@ from app.data.schema_summary import WIDE_TABLE_COLUMNS, build_schema_text
 from app.data.sql_validator import (
     DestructiveSQLError,
     SQLValidationError,
+    group_by_aliases,
     plain_message,
     validate_sql,
 )
@@ -125,6 +126,7 @@ def schema_and_columns(
     profile = profile or build_profile_with_checks(path)
     if profile is None:
         raise QueryExecutionError("The dataset could not be profiled")
+    profile = with_untidy_columns(path, profile)
     columns = read_column_types(path)
     profile, hidden = hide_instructions(profile, keep=columns)
     if masker:
@@ -194,6 +196,7 @@ async def execute_sql(
     others: Mapping[str, OtherTable] | None = None,
 ) -> tuple[str, QueryResult]:
     """Check and run SQL from a model. With a masker, errors do not quote personal data."""
+    candidate = group_by_aliases(candidate)
     if masker is None:
         return await asyncio.to_thread(check_and_run, candidate, columns, path, others or {})
     candidate = masker.restore_sql(candidate)

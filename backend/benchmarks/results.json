@@ -1,141 +1,11 @@
 {
- "prompt_fingerprint": "044cb568e811c498",
- "date": "2026-12-26",
+ "prompt_fingerprint": "e1a1f1341a94b2a8",
+ "date": "2026-12-27",
  "current": [
   {
-   "what": "what the app does now",
+   "what": "tidy tables, whose prompts have not changed since",
    "source": "https://github.com/Slok9931/OpenAnalyst/actions/runs/51730751860",
    "results": [
-    {
-     "setup": "hard",
-     "model": "ollama/llama3.1:8b",
-     "correct": [
-      11,
-      12,
-      11
-     ],
-     "questions": 26,
-     "vague_asked": [
-      12,
-      12,
-      12
-     ],
-     "vague_questions": 12,
-     "causes": {
-      "wrong_filter": 18,
-      "wrong_calculation": 11,
-      "messy_values": 9,
-      "query_failed": 6
-     },
-     "retries": [
-      6,
-      4,
-      5
-     ],
-     "total_tokens": [
-      38252,
-      36291,
-      37068
-     ]
-    },
-    {
-     "setup": "hard",
-     "model": "ollama/qwen2.5-coder:1.5b",
-     "correct": [
-      6,
-      6,
-      6
-     ],
-     "questions": 26,
-     "vague_asked": [
-      12,
-      12,
-      12
-     ],
-     "vague_questions": 12,
-     "causes": {
-      "query_failed": 27,
-      "wrong_filter": 17,
-      "messy_values": 12,
-      "wrong_calculation": 3,
-      "wrong_column": 1
-     },
-     "retries": [
-      24,
-      20,
-      22
-     ],
-     "total_tokens": [
-      71330,
-      66407,
-      69591
-     ]
-    },
-    {
-     "setup": "hard",
-     "model": "ollama/qwen2.5-coder:3b",
-     "correct": [
-      11,
-      12,
-      11
-     ],
-     "questions": 26,
-     "vague_asked": [
-      12,
-      12,
-      12
-     ],
-     "vague_questions": 12,
-     "causes": {
-      "wrong_filter": 24,
-      "messy_values": 15,
-      "wrong_calculation": 3,
-      "wrong_grouping": 2
-     },
-     "retries": [
-      6,
-      4,
-      5
-     ],
-     "total_tokens": [
-      50151,
-      47954,
-      49228
-     ]
-    },
-    {
-     "setup": "hard",
-     "model": "ollama/qwen2.5-coder:7b",
-     "correct": [
-      14,
-      14,
-      13
-     ],
-     "questions": 26,
-     "vague_asked": [
-      12,
-      12,
-      12
-     ],
-     "vague_questions": 12,
-     "causes": {
-      "wrong_calculation": 10,
-      "wrong_filter": 9,
-      "messy_values": 6,
-      "query_failed": 6,
-      "other": 6
-     },
-     "retries": [
-      6,
-      6,
-      6
-     ],
-     "total_tokens": [
-      39571,
-      39571,
-      39563
-     ]
-    },
     {
      "setup": "standard",
      "model": "ollama/llama3.1:8b",
@@ -404,7 +274,475 @@
    ]
   },
   {
-   "what": "hosted models on Groq",
+   "what": "messy and untidy tables, with advice on cleaning",
+   "source": "https://github.com/Slok9931/OpenAnalyst/actions/runs/52085693930",
+   "results": [
+    {
+     "setup": "hard",
+     "model": "ollama/llama3.1:8b",
+     "correct": [
+      16,
+      16,
+      16
+     ],
+     "questions": 26,
+     "vague_asked": [
+      12,
+      12,
+      12
+     ],
+     "vague_questions": 12,
+     "causes": {
+      "wrong_filter": 21,
+      "wrong_calculation": 6,
+      "query_failed": 3
+     },
+     "retries": [
+      3,
+      3,
+      3
+     ],
+     "total_tokens": [
+      36339,
+      36217,
+      36390
+     ]
+    },
+    {
+     "setup": "hard",
+     "model": "ollama/qwen2.5-coder:1.5b",
+     "correct": [
+      6,
+      6,
+      7
+     ],
+     "questions": 26,
+     "vague_asked": [
+      12,
+      12,
+      12
+     ],
+     "vague_questions": 12,
+     "causes": {
+      "wrong_filter": 23,
+      "query_failed": 21,
+      "messy_values": 9,
+      "wrong_calculation": 3,
+      "wrong_grouping": 3
+     },
+     "retries": [
+      18,
+      18,
+      18
+     ],
+     "total_tokens": [
+      66116,
+      66166,
+      66031
+     ]
+    },
+    {
+     "setup": "hard",
+     "model": "ollama/qwen2.5-coder:3b",
+     "correct": [
+      16,
+      16,
+      15
+     ],
+     "questions": 26,
+     "vague_asked": [
+      12,
+      12,
+      12
+     ],
+     "vague_questions": 12,
+     "causes": {
+      "wrong_filter": 23,
+      "wrong_calculation": 4,
+      "messy_values": 3,
+      "query_failed": 1
+     },
+     "retries": [
+      2,
+      4,
+      2
+     ],
+     "total_tokens": [
+      47441,
+      49868,
+      47401
+     ]
+    },
+    {
+     "setup": "hard",
+     "model": "ollama/qwen2.5-coder:7b",
+     "correct": [
+      16,
+      16,
+      16
+     ],
+     "questions": 26,
+     "vague_asked": [
+      12,
+      12,
+      12
+     ],
+     "vague_questions": 12,
+     "causes": {
+      "other": 9,
+      "wrong_filter": 9,
+      "query_failed": 6,
+      "wrong_calculation": 6
+     },
+     "retries": [
+      5,
+      5,
+      5
+     ],
+     "total_tokens": [
+      39917,
+      39917,
+      39922
+     ]
+    },
+    {
+     "setup": "untidy",
+     "model": "ollama/llama3.1:8b",
+     "correct": [
+      10,
+      10,
+      9
+     ],
+     "questions": 12,
+     "vague_asked": [
+      0,
+      0,
+      0
+     ],
+     "vague_questions": 0,
+     "causes": {
+      "query_failed": 3,
+      "wrong_calculation": 3,
+      "messy_values": 1
+     },
+     "retries": [
+      5,
+      5,
+      6
+     ],
+     "total_tokens": [
+      22510,
+      22510,
+      23465
+     ]
+    },
+    {
+     "setup": "untidy",
+     "model": "ollama/qwen2.5-coder:1.5b",
+     "correct": [
+      4,
+      2,
+      2
+     ],
+     "questions": 12,
+     "vague_asked": [
+      0,
+      0,
+      0
+     ],
+     "vague_questions": 0,
+     "causes": {
+      "messy_values": 19,
+      "query_failed": 8,
+      "wrong_filter": 1
+     },
+     "retries": [
+      9,
+      11,
+      11
+     ],
+     "total_tokens": [
+      34861,
+      36890,
+      36874
+     ]
+    },
+    {
+     "setup": "untidy",
+     "model": "ollama/qwen2.5-coder:3b",
+     "correct": [
+      8,
+      8,
+      8
+     ],
+     "questions": 12,
+     "vague_asked": [
+      0,
+      0,
+      0
+     ],
+     "vague_questions": 0,
+     "causes": {
+      "messy_values": 9,
+      "wrong_column": 3
+     },
+     "retries": [
+      0,
+      0,
+      1
+     ],
+     "total_tokens": [
+      23103,
+      23132,
+      24002
+     ]
+    },
+    {
+     "setup": "untidy",
+     "model": "ollama/qwen2.5-coder:7b",
+     "correct": [
+      11,
+      11,
+      11
+     ],
+     "questions": 12,
+     "vague_asked": [
+      0,
+      0,
+      0
+     ],
+     "vague_questions": 0,
+     "causes": {
+      "wrong_column": 3
+     },
+     "retries": [
+      0,
+      0,
+      0
+     ],
+     "total_tokens": [
+      16814,
+      16814,
+      16814
+     ]
+    }
+   ]
+  },
+  {
+   "what": "untidy tables, hosted models on Groq",
+   "source": "https://github.com/Slok9931/OpenAnalyst/actions/runs/52086053737",
+   "results": [
+    {
+     "setup": "untidy",
+     "model": "groq/openai/gpt-oss-120b",
+     "correct": [
+      12,
+      12
+     ],
+     "questions": 12,
+     "vague_asked": [
+      0,
+      0
+     ],
+     "vague_questions": 0,
+     "causes": {},
+     "retries": [
+      0,
+      0
+     ],
+     "total_tokens": [
+      21556,
+      21303
+     ]
+    },
+    {
+     "setup": "untidy",
+     "model": "groq/openai/gpt-oss-20b",
+     "correct": [
+      12,
+      12
+     ],
+     "questions": 12,
+     "vague_asked": [
+      0,
+      0
+     ],
+     "vague_questions": 0,
+     "causes": {},
+     "retries": [
+      0,
+      0
+     ],
+     "total_tokens": [
+      22588,
+      22286
+     ]
+    },
+    {
+     "setup": "untidy",
+     "model": "groq/qwen/qwen3.8-27b",
+     "correct": [
+      12,
+      12
+     ],
+     "questions": 12,
+     "vague_asked": [
+      0,
+      0
+     ],
+     "vague_questions": 0,
+     "causes": {},
+     "retries": [
+      0,
+      0
+     ],
+     "total_tokens": [
+      17501,
+      17501
+     ]
+    }
+   ]
+  }
+ ],
+ "before_cleaning_advice": [
+  {
+   "what": "messy tables",
+   "source": "https://github.com/Slok9931/OpenAnalyst/actions/runs/51730751860",
+   "results": [
+    {
+     "setup": "hard",
+     "model": "ollama/llama3.1:8b",
+     "correct": [
+      11,
+      12,
+      11
+     ],
+     "questions": 26,
+     "vague_asked": [
+      12,
+      12,
+      12
+     ],
+     "vague_questions": 12,
+     "causes": {
+      "wrong_filter": 18,
+      "wrong_calculation": 11,
+      "messy_values": 9,
+      "query_failed": 6
+     },
+     "retries": [
+      6,
+      4,
+      5
+     ],
+     "total_tokens": [
+      38252,
+      36291,
+      37068
+     ]
+    },
+    {
+     "setup": "hard",
+     "model": "ollama/qwen2.5-coder:1.5b",
+     "correct": [
+      6,
+      6,
+      6
+     ],
+     "questions": 26,
+     "vague_asked": [
+      12,
+      12,
+      12
+     ],
+     "vague_questions": 12,
+     "causes": {
+      "query_failed": 27,
+      "wrong_filter": 17,
+      "messy_values": 12,
+      "wrong_calculation": 3,
+      "wrong_column": 1
+     },
+     "retries": [
+      24,
+      20,
+      22
+     ],
+     "total_tokens": [
+      71330,
+      66407,
+      69591
+     ]
+    },
+    {
+     "setup": "hard",
+     "model": "ollama/qwen2.5-coder:3b",
+     "correct": [
+      11,
+      12,
+      11
+     ],
+     "questions": 26,
+     "vague_asked": [
+      12,
+      12,
+      12
+     ],
+     "vague_questions": 12,
+     "causes": {
+      "wrong_filter": 24,
+      "messy_values": 15,
+      "wrong_calculation": 3,
+      "wrong_grouping": 2
+     },
+     "retries": [
+      6,
+      4,
+      5
+     ],
+     "total_tokens": [
+      50151,
+      47954,
+      49228
+     ]
+    },
+    {
+     "setup": "hard",
+     "model": "ollama/qwen2.5-coder:7b",
+     "correct": [
+      14,
+      14,
+      13
+     ],
+     "questions": 26,
+     "vague_asked": [
+      12,
+      12,
+      12
+     ],
+     "vague_questions": 12,
+     "causes": {
+      "wrong_calculation": 10,
+      "wrong_filter": 9,
+      "messy_values": 6,
+      "query_failed": 6,
+      "other": 6
+     },
+     "retries": [
+      6,
+      6,
+      6
+     ],
+     "total_tokens": [
+      39571,
+      39571,
+      39563
+     ]
+    }
+   ]
+  },
+  {
+   "what": "messy tables, hosted models on Groq",
    "source": [
     "https://github.com/Slok9931/OpenAnalyst/actions/runs/51734240584",
     "https://github.com/Slok9931/OpenAnalyst/actions/runs/51735862955",
@@ -500,6 +838,222 @@
      "total_tokens": [
       34426,
       33549
+     ]
+    }
+   ]
+  },
+  {
+   "what": "untidy tables",
+   "source": "https://github.com/Slok9931/OpenAnalyst/actions/runs/52074911749",
+   "results": [
+    {
+     "setup": "untidy",
+     "model": "ollama/llama3.1:8b",
+     "correct": [
+      1,
+      1,
+      1
+     ],
+     "questions": 12,
+     "vague_asked": [
+      0,
+      0,
+      0
+     ],
+     "vague_questions": 0,
+     "causes": {
+      "messy_values": 24,
+      "wrong_filter": 3,
+      "wrong_column": 3,
+      "wrong_calculation": 3
+     },
+     "retries": [
+      1,
+      1,
+      1
+     ],
+     "total_tokens": [
+      15825,
+      15883,
+      15825
+     ]
+    },
+    {
+     "setup": "untidy",
+     "model": "ollama/qwen2.5-coder:1.5b",
+     "correct": [
+      1,
+      1,
+      1
+     ],
+     "questions": 12,
+     "vague_asked": [
+      0,
+      0,
+      0
+     ],
+     "vague_questions": 0,
+     "causes": {
+      "messy_values": 26,
+      "query_failed": 4,
+      "wrong_filter": 3
+     },
+     "retries": [
+      8,
+      8,
+      10
+     ],
+     "total_tokens": [
+      30507,
+      30482,
+      33795
+     ]
+    },
+    {
+     "setup": "untidy",
+     "model": "ollama/qwen2.5-coder:3b",
+     "correct": [
+      0,
+      0,
+      0
+     ],
+     "questions": 12,
+     "vague_asked": [
+      0,
+      0,
+      0
+     ],
+     "vague_questions": 0,
+     "causes": {
+      "messy_values": 30,
+      "wrong_filter": 3,
+      "wrong_column": 3
+     },
+     "retries": [
+      4,
+      4,
+      4
+     ],
+     "total_tokens": [
+      25499,
+      25594,
+      25559
+     ]
+    },
+    {
+     "setup": "untidy",
+     "model": "ollama/qwen2.5-coder:7b",
+     "correct": [
+      1,
+      1,
+      1
+     ],
+     "questions": 12,
+     "vague_asked": [
+      0,
+      0,
+      0
+     ],
+     "vague_questions": 0,
+     "causes": {
+      "messy_values": 24,
+      "other": 3,
+      "wrong_filter": 3,
+      "wrong_column": 3
+     },
+     "retries": [
+      3,
+      3,
+      3
+     ],
+     "total_tokens": [
+      18203,
+      18209,
+      18201
+     ]
+    }
+   ]
+  },
+  {
+   "what": "untidy tables, hosted models on Groq",
+   "source": "https://github.com/Slok9931/OpenAnalyst/actions/runs/52083026467",
+   "results": [
+    {
+     "setup": "untidy",
+     "model": "groq/openai/gpt-oss-120b",
+     "correct": [
+      5,
+      5
+     ],
+     "questions": 12,
+     "vague_asked": [
+      0,
+      0
+     ],
+     "vague_questions": 0,
+     "causes": {
+      "messy_values": 14
+     },
+     "retries": [
+      0,
+      0
+     ],
+     "total_tokens": [
+      19416,
+      20945
+     ]
+    },
+    {
+     "setup": "untidy",
+     "model": "groq/openai/gpt-oss-20b",
+     "correct": [
+      3,
+      3
+     ],
+     "questions": 12,
+     "vague_asked": [
+      0,
+      0
+     ],
+     "vague_questions": 0,
+     "causes": {
+      "messy_values": 12,
+      "wrong_calculation": 2,
+      "wrong_column": 2,
+      "wrong_filter": 2
+     },
+     "retries": [
+      0,
+      0
+     ],
+     "total_tokens": [
+      22303,
+      21631
+     ]
+    },
+    {
+     "setup": "untidy",
+     "model": "groq/qwen/qwen3.8-27b",
+     "correct": [
+      5,
+      5
+     ],
+     "questions": 12,
+     "vague_asked": [
+      0,
+      0
+     ],
+     "vague_questions": 0,
+     "causes": {
+      "messy_values": 14
+     },
+     "retries": [
+      2,
+      1
+     ],
+     "total_tokens": [
+      18582,
+      18328
      ]
     }
    ]

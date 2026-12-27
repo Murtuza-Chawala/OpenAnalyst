@@ -9,6 +9,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict
 
+from app.data.schema_summary import UNTIDY_MARK
 from app.llm.client import LLMClient
 from app.llm.errors import LLMInvalidRequestError
 from app.llm.examples import format_examples, format_own_examples, similar_examples
@@ -50,6 +51,20 @@ _SEVERAL_RULES = """- Query only the tables in the schema, named exactly as show
 - Use only the tables that the question needs. Join them on the columns listed under "Joins".
 - Give each table an alias, and write it before every column.
 - When values repeat in both tables, total each table in its own CTE before joining them."""
+
+
+_VALUES_RULE = (
+    "- Match text values to the spelling shown in the schema. Use single quotes for text."
+)
+_UNTIDY_RULE = f"""{_VALUES_RULE}
+- A column marked "untidy" holds the same value written in several ways, or numbers stored as text.
+  Always write the expression given after "use" in place of that column: in SELECT, WHERE, GROUP BY,
+  COUNT(DISTINCT ...) and calculations."""
+
+
+def for_untidy_tables(prompt: str) -> str:
+    """The same prompt, for a table with columns that need cleaning."""
+    return prompt.replace(_VALUES_RULE, _UNTIDY_RULE)
 
 
 def for_several_tables(prompt: str) -> str:
@@ -130,6 +145,8 @@ def build_messages(
     prompt = SYSTEM_PROMPT if strategy.output == "text" else STRUCTURED_PROMPT
     if strategy.several_tables:
         prompt = for_several_tables(prompt)
+    if UNTIDY_MARK in schema_text:
+        prompt = for_untidy_tables(prompt)
     system = Message(role="system", content=prompt + examples)
     return [system, *earlier, Message(role="user", content=user)]
 

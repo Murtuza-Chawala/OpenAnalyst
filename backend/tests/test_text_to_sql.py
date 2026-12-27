@@ -124,3 +124,17 @@ def test_column_names_are_repeated_only_when_asked_for() -> None:
 
     assert "Use only these columns" not in plain
     assert 'Use only these columns: "Region", "day"' in strict
+
+
+def test_the_rule_on_cleaning_is_only_there_for_tables_that_need_it() -> None:
+    tidy = build_messages("- shop (VARCHAR)", "How many shops?")[0].content
+    untidy = build_messages('- shop (VARCHAR) [untidy: use LOWER("shop")]', "How many shops?")
+    joined = build_messages(
+        '- shop (VARCHAR) [untidy: use LOWER("shop")]',
+        "How many shops?",
+        strategy=Strategy(several_tables=True, output="json_schema"),
+    )
+
+    assert "untidy" not in tidy
+    assert 'marked "untidy"' in untidy[0].content
+    assert 'marked "untidy"' in joined[0].content and '"Joins"' in joined[0].content

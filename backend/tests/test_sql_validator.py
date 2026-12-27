@@ -1,7 +1,7 @@
 import duckdb
 import pytest
 
-from app.data.sql_validator import SQLValidationError, validate_sql
+from app.data.sql_validator import SQLValidationError, group_by_aliases, validate_sql
 
 COLUMNS = {"region": "VARCHAR", "amount": "DOUBLE", "sold on": "DATE"}
 
@@ -86,3 +86,37 @@ def test_rejects_unsafe_or_invalid_queries(sql: str) -> None:
 )
 def test_enforces_the_row_limit(sql: str, ending: str) -> None:
     assert validate_sql(sql, COLUMNS, max_rows=100).endswith(ending)
+
+
+@pytest.mark.parametrize(
+    ("sql", "groups"),
+    [
+        ('SELECT LOWER("region") AS Region, COUNT(*) FROM dataset GROUP BY region', 2),
+        ("SELECT LOWER(region) AS r, COUNT(*) FROM dataset GROUP BY r", 2),
+        (
+            (
+                "SELECT region, n FROM (SELECT TRIM(LOWER(region)) AS region, COUNT(*) AS n "
+                "FROM dataset GROUP BY region) AS t"
+            ),
+            2,
+        ),
+        # The table's own column is shown as well, so it keeps its groups.
+        ("SELECT region AS original, LOWER(region) AS region FROM dataset GROUP BY region", 3),
+        ("SELECT region, COUNT(*) FROM dataset GROUP BY region", 3),
+        ("SELECT MAX(region) AS region FROM dataset GROUP BY dataset.region", 3),
+    ],
+)
+def test_a_changed_column_that_keeps_its_name_is_grouped_as_shown(sql: str, groups: int) -> None:
+    safe = validate_sql(group_by_aliases(sql), COLUMNS)
+
+    with duckdb.connect() as connection:
+        connection.execute(
+            "CREATE TABLE dataset AS SELECT * FROM (VALUES ('Rome', 1.0, DATE '2025-01-01'), "
+            "('ROME', 2.0, DATE '2025-01-02'), ('Oslo', 3.0, DATE '2025-01-03')) "
+            'AS v(region, amount, "sold on")'
+        )
+        assert len(connection.execute(safe).fetchall()) == groups
+
+
+def test_a_query_that_cannot_be_read_is_left_to_the_checks() -> None:
+    assert group_by_aliases("SELECT FROM (") == "SELECT FROM ("

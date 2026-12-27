@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from app.llm.errors import LLMAuthenticationError, LLMTimeoutError
+from app.llm.errors import LLMAuthenticationError, LLMRateLimitError, LLMTimeoutError
 from app.llm.strategy import Strategy
 from app.llm.types import CompletionRequest, CompletionResponse, Usage
 from benchmarks import run, runner
@@ -17,6 +17,7 @@ from benchmarks.suite import SUITES, Question, load_suite, result_matches
 SUITE = load_suite()
 HARD = load_suite(SUITES["hard"])
 TABLES = load_suite(SUITES["tables"])
+UNTIDY = load_suite(SUITES["untidy"])
 COUNT = next(q for q in SUITE.questions if q.id == "orders-01")
 TARGET = run.resolve_model("ollama/test-model", api_base=None, env={})
 
@@ -49,7 +50,7 @@ class FakeClient:
 def perfect(kind: str, prompt: str) -> str:
     asked = prompt.rsplit("Question: ", 1)[1]
     question = next(
-        q for q in (*SUITE.questions, *HARD.questions, *TABLES.questions) if q.question == asked
+        q for suite in (SUITE, HARD, TABLES, UNTIDY) for q in suite.questions if q.question == asked
     )
     if question.expects_clarification:
         return "CLARIFY: What do you mean?" if kind == "route" else "CANNOT_ANSWER: unclear"
@@ -80,6 +81,12 @@ def test_the_hard_suite_can_be_answered_in_full() -> None:
     assert [(r.id, r.error) for r in report.results if r.status is not Status.CORRECT] == []
     assert report.score(vague=False) == (26, 26)
     assert report.score(vague=True) == (12, 12)
+
+
+def test_the_untidy_suite_can_be_answered_in_full() -> None:
+    report = run_suite(FakeClient(perfect), UNTIDY.questions)
+
+    assert report.correct == len(UNTIDY.questions)
 
 
 def test_questions_over_several_files_can_be_answered_in_full() -> None:
@@ -134,6 +141,32 @@ def test_a_provider_failure_on_one_question_is_reported_as_an_error() -> None:
 
     assert report.errors == 1
     assert report.results[0].error
+
+
+@pytest.mark.parametrize(
+    ("refusals", "retry_after", "errors"), [(2, None, 0), (9, None, 1), (1, 9e4, 1)]
+)
+def test_a_refused_question_is_asked_again_later(
+    refusals: int, retry_after: float | None, errors: int, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    waits: list[float] = []
+
+    async def sleep(seconds: float) -> None:
+        waits.append(seconds)
+
+    monkeypatch.setattr(runner.asyncio, "sleep", sleep)
+    left = [refusals]
+
+    def reply(kind: str, prompt: str) -> str:
+        if left[0]:
+            left[0] -= 1
+            raise LLMRateLimitError("slow down", retry_after=retry_after)
+        return perfect(kind, prompt)
+
+    report = run_one(FakeClient(reply))
+
+    assert report.errors == errors
+    assert waits == list(runner.RATE_LIMIT_WAITS[: 0 if retry_after else refusals])
 
 
 def test_a_bad_key_stops_the_run() -> None:

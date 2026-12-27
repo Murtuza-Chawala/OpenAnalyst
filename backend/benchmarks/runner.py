@@ -12,7 +12,7 @@ from uuid import uuid4
 
 from pydantic import BaseModel
 
-from app.api.v1.ask import add_tables, check_and_run, schema_and_columns
+from app.api.v1.ask import add_tables, execute_sql, schema_and_columns
 from app.data.dataset_checks import build_profile_with_checks
 from app.data.duckdb_store import convert_to_parquet
 from app.data.query_runner import QueryExecutionError, QueryResult, read_column_types
@@ -28,6 +28,7 @@ from app.llm.errors import (
     LLMError,
     LLMModelNotFoundError,
     LLMQuotaExceededError,
+    LLMRateLimitError,
 )
 from app.llm.explanation import explain_result
 from app.llm.guardrails import is_destructive_request
@@ -43,6 +44,9 @@ from app.llm.vague import find_vague
 from benchmarks.failures import Cause, compare_queries
 from benchmarks.suite import Difficulty, Question, dataset_path, result_matches
 
+# Seconds to wait before a question is asked again, when the provider refused to answer.
+RATE_LIMIT_WAITS = (60, 300)
+MAX_RATE_LIMIT_WAIT = 1800
 _FATAL_ERRORS = (
     LLMAuthenticationError,
     LLMConfigurationError,
@@ -251,7 +255,7 @@ async def _answer(
         return
 
     async def execute(candidate: str) -> tuple[str, QueryResult]:
-        return await asyncio.to_thread(check_and_run, candidate, columns, dataset.path, others)
+        return await execute_sql(candidate, columns, dataset.path, None, others)
 
     outcome = Outcome()
     async for step in answer_in_tiers(
@@ -304,6 +308,17 @@ def _cause(question: Question, answer: _Answer) -> Cause | None:
     return compare_queries(question.sql, answer.sql)
 
 
+async def _wait_for_quota(error: LLMRateLimitError, waited: int) -> bool:
+    """Whether to ask again. A refused request says nothing about the model."""
+    if waited >= len(RATE_LIMIT_WAITS):
+        return False
+    delay = max(RATE_LIMIT_WAITS[waited], error.retry_after or 0)
+    if delay > MAX_RATE_LIMIT_WAIT:
+        return False
+    await asyncio.sleep(delay)
+    return True
+
+
 async def run_question(
     client: LLMClient,
     contenders: Sequence[Contender],
@@ -324,11 +339,21 @@ async def run_question(
         )
         for meter, item in zip(metered, contenders, strict=True)
     ]
-    attempts: list[Attempt] = []
-    answer = _Answer()
-    started = time.perf_counter()
+    waited = 0
     try:
-        await _answer(tiers, question, dataset, attempts, answer, explain=explain, also=also or {})
+        while True:
+            attempts: list[Attempt] = []
+            answer = _Answer()
+            started = time.perf_counter()
+            try:
+                await _answer(
+                    tiers, question, dataset, attempts, answer, explain=explain, also=also or {}
+                )
+                break
+            except LLMRateLimitError as exc:
+                if not await _wait_for_quota(exc, waited):
+                    raise
+                waited += 1
     except LLMError as exc:
         target = contenders[answer.tier].target
         diagnosis = diagnose(

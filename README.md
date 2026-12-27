@@ -20,17 +20,19 @@ Most "chat with your data" tools lock you into one model, hide how answers were 
 
 ### How good are the answers?
 
-Measured on questions with known answers. Each score is the mean of three runs (two for `qwen3.8-27b`). The first four models run on your own computer.
+Measured on questions with known answers. Each score is the mean of two or three runs. The first four models run on your own computer.
 
-| Model | Tidy data | Messy data | Joins | Asks when a question is vague |
-|---|---|---|---|---|
-| `qwen2.5-coder:1.5b` | 74% | 23% | 45% | 22 of 22 |
-| `qwen2.5-coder:3b` | 80% | 44% | 45% | 22 of 22 |
-| `qwen2.5-coder:7b` | 81% | 53% | 79% | 22 of 22 |
-| `llama3.1:8b` | 76% | 44% | 55% | 22 of 22 |
-| `gpt-oss-20b` (hosted) | – | 77% | – | 12 of 12 |
-| `gpt-oss-120b` (hosted) | – | 81% | – | 12 of 12 |
-| `qwen3.8-27b` (hosted) | – | 85% | – | 12 of 12 |
+| Model | Tidy data | Messy data | Untidy values | Joins | Asks when a question is vague |
+|---|---|---|---|---|---|
+| `qwen2.5-coder:1.5b` | 74% | 24% | 22% | 45% | 22 of 22 |
+| `qwen2.5-coder:3b` | 80% | 60% | 67% | 45% | 22 of 22 |
+| `qwen2.5-coder:7b` | 81% | 62% | 92% | 79% | 22 of 22 |
+| `llama3.1:8b` | 76% | 62% | 81% | 55% | 22 of 22 |
+| `gpt-oss-20b` (hosted) | – | 77%* | 100% | – | 12 of 12 |
+| `gpt-oss-120b` (hosted) | – | 81%* | 100% | – | 12 of 12 |
+| `qwen3.8-27b` (hosted) | – | 85%* | 100% | – | 12 of 12 |
+
+\*Measured before the app told models how to clean values. That advice raised the scores on untidy values from 0–42% to the ones shown, except for the smallest model.
 
 Before the app looked for vague questions itself, three of the four local models asked about none of them. Where the answers fail and how it is measured: [benchmarks](./docs/benchmarks.md).
 
@@ -359,7 +361,7 @@ python -m benchmarks.run --model ollama/llama3.1:8b --output benchmarks/results/
 python -m benchmarks.run --model openai/<model> --limit 5
 ```
 
-The report shows accuracy (overall and per difficulty), SQL repair retries, median latency, tokens and estimated cost. `--suite hard` uses messy data and `--suite tables` joins, `--repeat 3` runs everything three times and shows the mean and the range. `--dataset`, `--difficulty` and `--limit` select questions, `--delay` spaces them out for rate-limited keys, and `--api-base` sets a custom server URL. `--profile plain` turns off the per-model tuning, `--set OPTION=VALUE` changes one option, and `--fallback` adds a backup model. Ambiguous questions pass only if the model asks for clarification. The Python analysis path is off during benchmarks, and hosted models are billed for every run.
+The report shows accuracy (overall and per difficulty), SQL repair retries, median latency, tokens and estimated cost. `--suite hard` uses messy data, `--suite untidy` values that need cleaning and `--suite tables` joins, `--repeat 3` runs everything three times and shows the mean and the range. `--dataset`, `--difficulty` and `--limit` select questions, `--delay` spaces them out for rate-limited keys, and `--api-base` sets a custom server URL. `--profile plain` turns off the per-model tuning, `--set OPTION=VALUE` changes one option, and `--fallback` adds a backup model. Ambiguous questions pass only if the model asks for clarification. The Python analysis path is off during benchmarks, and hosted models are billed for every run.
 
 ---
 

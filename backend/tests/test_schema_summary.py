@@ -9,6 +9,7 @@ from fastapi.testclient import TestClient
 from app.core.database import get_db
 from app.data.dataset_checks import build_profile_with_checks
 from app.data.duckdb_store import convert_to_parquet
+from app.data.query_runner import read_column_types, run_query
 from app.data.schema_summary import (
     build_schema_json,
     build_schema_summary,
@@ -16,6 +17,7 @@ from app.data.schema_summary import (
     format_schema_json,
     format_schema_text,
 )
+from app.data.sql_validator import validate_sql
 from app.main import app
 from app.models import Dataset
 from app.schemas.profile import ColumnProfile, DatasetProfile, SemanticType, TopValue
@@ -409,3 +411,40 @@ def test_every_value_of_a_twenty_value_category_is_listed(tmp_path: Path) -> Non
     [column] = build_schema_summary(profile).columns
 
     assert len(column.enum_values or []) == 20
+
+
+def test_an_untidy_column_shows_clean_values_and_how_to_get_them(tmp_path: Path) -> None:
+    path = write_parquet(
+        tmp_path / "untidy.parquet",
+        """SELECT * FROM (VALUES
+            ('Harbour', '$1,250.00', 'x'), ('harbour ', '$2.50', 'x'), ('Airport', '-$3.00', 'y')
+        ) AS v("Shop ""A", fee, kind)""",
+    )
+    profile = build_profile_with_checks(path)
+    assert profile is not None
+
+    lines = build_schema_text(profile).splitlines()
+    shop, fee, kind = lines[-3:]
+
+    clean_shop, clean_fee = (line.split("[untidy: use ")[1][:-1] for line in (shop, fee))
+    assert 'distinct 2, samples ["harbour", "airport"]' in shop
+    assert '"$1,250.00"' in fee
+    assert "untidy" not in kind
+    sql = f"SELECT {clean_shop} AS shop, SUM({clean_fee}) FROM dataset GROUP BY shop ORDER BY shop"
+    checked = validate_sql(sql, read_column_types(path))
+    assert run_query(checked, path).rows == [["airport", -3.0], ["harbour", 1252.5]]
+
+
+def test_even_the_shortest_summary_says_how_to_clean_a_column(tmp_path: Path) -> None:
+    path = write_parquet(
+        tmp_path / "wide.parquet",
+        "SELECT * FROM (VALUES "
+        "('Late', repeat('a', 30), 1), ('late', repeat('b', 30), 2)) AS v(reason, note, n)",
+    )
+    profile = build_profile_with_checks(path)
+    assert profile is not None
+
+    summary = build_schema_summary(profile, max_chars=180)
+
+    assert summary.detail_level == "minimal"
+    assert 'use LOWER("reason")]' in format_schema_text(summary)

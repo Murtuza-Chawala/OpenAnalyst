@@ -5,6 +5,7 @@ from typing import Any, TypeVar
 
 import duckdb
 
+from app.data.cleaning import MIN_PARSED_SHARE, NUMBER_PATTERN, PLACEHOLDERS
 from app.data.profiler import profile_parquet_safely
 from app.schemas.dataset_checks import (
     ConstantColumn,
@@ -12,6 +13,7 @@ from app.schemas.dataset_checks import (
     HighCardinalityColumn,
     MixedTypeColumn,
     OutlierColumn,
+    UntidyColumn,
 )
 from app.schemas.profile import ColumnProfile, DatasetProfile
 
@@ -19,7 +21,7 @@ logger = logging.getLogger(__name__)
 
 T = TypeVar("T")
 
-CHECKS_VERSION = 1
+CHECKS_VERSION = 2
 HIGH_CARDINALITY_THRESHOLD = 50
 OUTLIER_IQR_MULTIPLIER = 1.5
 OUTLIER_MIN_ROWS = 10
@@ -225,6 +227,60 @@ def _mixed_type_columns(
     return results
 
 
+def _untidy_columns(
+    connection: duckdb.DuckDBPyConnection, profile: DatasetProfile
+) -> list[UntidyColumn]:
+    """Columns where equal values are written differently, or where numbers carry symbols."""
+    candidates = [
+        column
+        for column in profile.columns
+        if column.dtype.upper() == "VARCHAR"
+        and column.semantic_type != "datetime"
+        and column.non_null_count > 0
+    ]
+    if not candidates:
+        return []
+    placeholders = ", ".join(f"'{word}'" for word in PLACEHOLDERS)
+    selects: list[str] = []
+    for column in candidates:
+        name = _quote_identifier(column.name)
+        filled = f"trim({name}) != '' AND lower(trim({name})) NOT IN ({placeholders})"
+        digits = f"TRY_CAST(regexp_replace({name}, '[^0-9.-]', '', 'g') AS DOUBLE)"
+        number = f"regexp_full_match(trim({name}), '{NUMBER_PATTERN}') AND {digits} IS NOT NULL"
+        selects += [
+            f"COUNT(*) FILTER (WHERE {name} != trim({name}))",
+            f"COUNT(DISTINCT trim({name}))",
+            f"COUNT(DISTINCT lower(trim({name})))",
+            f"COUNT(*) FILTER (WHERE {filled})",
+            f"COUNT(*) FILTER (WHERE {filled} AND {number})",
+            f"COUNT(*) FILTER (WHERE {number} AND NOT {_numeric_match(name)})",
+            # A leading zero means a code, such as a postcode.
+            f"COUNT(*) FILTER (WHERE regexp_matches(trim({name}), '^0\\d'))",
+        ]
+    counts = _fetch_one(connection, "SELECT " + ", ".join(selects) + " FROM profiled")
+
+    results: list[UntidyColumn] = []
+    for index, column in enumerate(candidates):
+        spaced, trimmed, folded, filled_count, parsed, symbols, padded = (
+            int(count) for count in counts[index * 7 : index * 7 + 7]
+        )
+        numbers = symbols > 0 and not padded and parsed >= filled_count * MIN_PARSED_SHARE
+        # Two references that differ in case can be two different things.
+        spellings = trimmed > folded and column.semantic_type != "id"
+        if numbers:
+            results.append(UntidyColumn(name=column.name, distinct_count=folded, numbers=True))
+        elif spaced or spellings:
+            results.append(
+                UntidyColumn(
+                    name=column.name,
+                    distinct_count=folded if spellings else trimmed,
+                    spaces=spaced > 0,
+                    spellings=spellings,
+                )
+            )
+    return results
+
+
 def run_dataset_checks(path: Path, profile: DatasetProfile) -> DatasetChecks:
     connection = duckdb.connect(database=":memory:")
     try:
@@ -241,6 +297,7 @@ def run_dataset_checks(path: Path, profile: DatasetProfile) -> DatasetChecks:
         )
         outliers = _attempt("outliers", lambda: _outlier_columns(connection, profile))
         mixed = _attempt("mixed types", lambda: _mixed_type_columns(connection, profile))
+        untidy = _attempt("untidy values", lambda: _untidy_columns(connection, profile))
         return DatasetChecks(
             version=CHECKS_VERSION,
             row_count=profile.row_count,
@@ -252,9 +309,27 @@ def run_dataset_checks(path: Path, profile: DatasetProfile) -> DatasetChecks:
             high_cardinality_columns=high_cardinality or [],
             outlier_columns=outliers or [],
             mixed_type_columns=mixed or [],
+            untidy_columns=untidy or [],
         )
     finally:
         connection.close()
+
+
+def with_untidy_columns(path: Path, profile_data: dict[str, Any]) -> dict[str, Any]:
+    """Add the check for untidy values to a profile that was saved before the check existed."""
+    checks = profile_data.get("checks")
+    if not checks or checks.get("version", 0) >= 2:
+        return profile_data
+
+    def find() -> list[UntidyColumn]:
+        with duckdb.connect(database=":memory:") as connection:
+            connection.execute(
+                f"CREATE VIEW profiled AS SELECT * FROM read_parquet({_sql_literal(path)})"
+            )
+            return _untidy_columns(connection, DatasetProfile.model_validate(profile_data))
+
+    untidy = [item.model_dump(mode="json") for item in _attempt("untidy values", find) or []]
+    return {**profile_data, "checks": {**checks, "untidy_columns": untidy}}
 
 
 def build_profile_with_checks(path: Path) -> dict[str, Any] | None:

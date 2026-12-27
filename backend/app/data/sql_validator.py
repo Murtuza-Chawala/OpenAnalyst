@@ -191,6 +191,47 @@ def _rewrite_duckdb_unsupported_functions(tree: exp.Expression) -> None:
         )
 
 
+def group_by_aliases(sql: str) -> str:
+    """Group by what a query shows, when a changed column keeps the name of the original.
+
+    In `SELECT LOWER(city) AS city ... GROUP BY city`, the database groups by the column of the
+    table, so "Rome" and "ROME" stay two rows with one label. A model never means that.
+    """
+    try:
+        tree = sqlglot.parse_one(sql, read="duckdb")
+    except (SqlglotError, RecursionError):
+        return sql  # The checks that follow explain what is wrong with it.
+    changed = False
+    for select in tree.find_all(exp.Select):
+        group = select.args.get("group")
+        for item in list(group.expressions) if group else []:
+            if not isinstance(item, exp.Column) or item.table:
+                continue
+            name = item.name.lower()
+            shown = [
+                node.this
+                for node in select.expressions
+                if isinstance(node, exp.Alias) and node.alias.lower() == name
+            ]
+            if len(shown) != 1 or isinstance(shown[0], exp.Column):
+                continue
+            if shown[0].find(exp.AggFunc, exp.Window, exp.Query):
+                continue
+            # The original is also shown on its own, so it has to stay in the grouping.
+            uses = [
+                column
+                for node in select.expressions
+                for column in node.find_all(exp.Column)
+                if column.name.lower() == name and not column.find_ancestor(exp.AggFunc)
+            ]
+            inside = {id(column) for column in shown[0].find_all(exp.Column)}
+            if not uses or any(id(column) not in inside for column in uses):
+                continue
+            item.replace(shown[0].copy())
+            changed = True
+    return tree.sql(dialect="duckdb") if changed else sql
+
+
 def _check_tables(tree: exp.Query, tables: Iterable[str]) -> None:
     """Allow only the given tables and CTEs defined earlier in the top-level WITH."""
     with_ = tree.args.get("with_") or tree.args.get("with")

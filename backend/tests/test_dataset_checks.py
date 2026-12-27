@@ -331,3 +331,52 @@ def test_upload_stores_dataset_checks(client: TestClient) -> None:
     assert checks["outlier_columns"][0]["high_count"] == 1
     assert [item["name"] for item in checks["mixed_type_columns"]] == ["quantity"]
     assert checks["mixed_type_columns"][0]["examples"] == ["N/A"]
+
+
+def untidy(tmp_path: Path, values: str) -> dict[str, tuple[bool, bool, bool, int]]:
+    path = write_parquet(tmp_path / "untidy.parquet", f"SELECT * FROM (VALUES {values}) AS v(cell)")
+    return {
+        c.name: (c.spaces, c.spellings, c.numbers, c.distinct_count)
+        for c in checks_for(path).untidy_columns
+    }
+
+
+@pytest.mark.parametrize(
+    ("values", "found"),
+    [
+        ("('Ann'), ('Bob'), ('Ann')", None),
+        ("('Ann'), ('Ann '), ('Bob')", (True, False, False, 2)),
+        ("('Ann'), ('ANN'), ('Bob')", (False, True, False, 2)),
+        ("('Ann'), (' ann'), ('Bob')", (True, True, False, 2)),
+        ("('$1,250.00'), ('$3.50'), ('n/a')", (False, False, True, 3)),
+        ("('15%'), ('20%'), ('0%')", (False, False, True, 3)),
+        ("('-€5.00'), ('€7'), (NULL)", (False, False, True, 2)),
+        # Not numbers: too few of them, codes with a leading zero, and decimals with a comma.
+        ("('$5'), ('five'), ('six'), ('ten')", None),
+        ("('01,234'), ('02,345'), ('1,234')", None),
+        ("('12,50'), ('3,75'), ('8,10')", None),
+        # Plain numbers need no symbols removed.
+        ("('12'), ('n/a'), ('7')", None),
+    ],
+)
+def test_columns_that_need_cleaning_are_found(
+    tmp_path: Path, values: str, found: tuple[bool, bool, bool, int] | None
+) -> None:
+    assert untidy(tmp_path, values).get("cell") == found
+
+
+def test_a_profile_from_before_the_check_gets_it_when_a_question_is_asked(tmp_path: Path) -> None:
+    path = write_parquet(
+        tmp_path / "old.parquet", "SELECT * FROM (VALUES ('Ann'), ('ann ')) AS v(name)"
+    )
+    new = build_profile_with_checks(path)
+    assert new is not None and dataset_checks.with_untidy_columns(path, new) is new
+    old = {**new, "checks": {**new["checks"], "version": 1}}
+    del old["checks"]["untidy_columns"]
+
+    added = dataset_checks.with_untidy_columns(path, old)
+
+    assert added["checks"]["untidy_columns"] == new["checks"]["untidy_columns"] != []
+    assert "untidy_columns" not in old["checks"]
+    without = {**new, "checks": None}
+    assert dataset_checks.with_untidy_columns(path, without) is without
