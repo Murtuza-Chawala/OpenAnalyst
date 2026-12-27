@@ -17,6 +17,8 @@ SUITES = {
     "hard": BENCHMARKS_DIR / "questions_hard.json",
     # Questions that need a join between files.
     "tables": BENCHMARKS_DIR / "questions_tables.json",
+    # Values that need cleaning first. Written before the model was told how to clean them.
+    "untidy": BENCHMARKS_DIR / "questions_untidy.json",
 }
 FLOAT_TOLERANCE = 1e-6
 MAX_EXTRA_COLUMNS = 2

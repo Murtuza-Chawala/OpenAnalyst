@@ -1,0 +1,238 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "shop_returns-01",
+      "dataset": "shop_returns",
+      "difficulty": "simple_filter",
+      "question": "How many returns came from the Harbour store?",
+      "sql": "SELECT COUNT(*) FROM dataset WHERE LOWER(TRIM(\"Store\")) = 'harbour'",
+      "rows": [
+        [
+          31
+        ]
+      ],
+      "ordered": false
+    },
+    {
+      "id": "shop_returns-02",
+      "dataset": "shop_returns",
+      "difficulty": "simple_filter",
+      "question": "How many items were returned because they arrived late?",
+      "sql": "SELECT COUNT(*) FROM dataset WHERE TRIM(\"Reason\") = 'Late'",
+      "rows": [
+        [
+          27
+        ]
+      ],
+      "ordered": false
+    },
+    {
+      "id": "shop_returns-03",
+      "dataset": "shop_returns",
+      "difficulty": "aggregation",
+      "question": "How many different stores are there?",
+      "sql": "SELECT COUNT(DISTINCT LOWER(TRIM(\"Store\"))) FROM dataset",
+      "rows": [
+        [
+          4
+        ]
+      ],
+      "ordered": false
+    },
+    {
+      "id": "shop_returns-04",
+      "dataset": "shop_returns",
+      "difficulty": "aggregation",
+      "question": "What is the total amount refunded?",
+      "sql": "SELECT ROUND(SUM(CAST(REPLACE(REPLACE(\"Refund\", '€', ''), ',', '') AS DOUBLE)), 2) FROM dataset",
+      "rows": [
+        [
+          122602.85
+        ]
+      ],
+      "ordered": false
+    },
+    {
+      "id": "shop_returns-05",
+      "dataset": "shop_returns",
+      "difficulty": "aggregation",
+      "question": "What is the average restocking fee percentage, rounded to 1 decimal?",
+      "sql": "SELECT ROUND(AVG(CAST(REPLACE(\"Restock Fee\", '%', '') AS DOUBLE)), 1) FROM dataset",
+      "rows": [
+        [
+          11.9
+        ]
+      ],
+      "ordered": false
+    },
+    {
+      "id": "shop_returns-06",
+      "dataset": "shop_returns",
+      "difficulty": "aggregation",
+      "question": "Number of returns for each clerk. Return the clerk in lower case and the count.",
+      "sql": "SELECT LOWER(\"Clerk\") AS c, COUNT(*) FROM dataset GROUP BY c",
+      "rows": [
+        [
+          "ines",
+          36
+        ],
+        [
+          "bo",
+          27
+        ],
+        [
+          "tomas",
+          33
+        ],
+        [
+          "yara",
+          34
+        ]
+      ],
+      "ordered": false
+    },
+    {
+      "id": "shop_returns-07",
+      "dataset": "shop_returns",
+      "difficulty": "aggregation",
+      "question": "What is the total refund for each store? Return the store in lower case and the total.",
+      "sql": "SELECT LOWER(TRIM(\"Store\")) AS s, ROUND(SUM(CAST(REPLACE(REPLACE(\"Refund\", '€', ''), ',', '') AS DOUBLE)), 2) FROM dataset GROUP BY s",
+      "rows": [
+        [
+          "harbour",
+          27953.7
+        ],
+        [
+          "old town",
+          26859.25
+        ],
+        [
+          "airport",
+          41469.05
+        ],
+        [
+          "north gate",
+          26320.85
+        ]
+      ],
+      "ordered": false
+    },
+    {
+      "id": "shop_returns-08",
+      "dataset": "shop_returns",
+      "difficulty": "simple_filter",
+      "question": "How many refunds were over 1000 euros?",
+      "sql": "SELECT COUNT(*) FROM dataset WHERE CAST(REPLACE(REPLACE(\"Refund\", '€', ''), ',', '') AS DOUBLE) > 1000",
+      "rows": [
+        [
+          62
+        ]
+      ],
+      "ordered": false
+    },
+    {
+      "id": "shop_returns-09",
+      "dataset": "shop_returns",
+      "difficulty": "aggregation",
+      "question": "What was the highest refund given by Yara?",
+      "sql": "SELECT MAX(CAST(REPLACE(REPLACE(\"Refund\", '€', ''), ',', '') AS DOUBLE)) FROM dataset WHERE LOWER(\"Clerk\") = 'yara'",
+      "rows": [
+        [
+          1850.25
+        ]
+      ],
+      "ordered": false
+    },
+    {
+      "id": "shop_returns-10",
+      "dataset": "shop_returns",
+      "difficulty": "aggregation",
+      "question": "What is the average refund for damaged items, rounded to 2 decimals?",
+      "sql": "SELECT ROUND(AVG(CAST(REPLACE(REPLACE(\"Refund\", '€', ''), ',', '') AS DOUBLE)), 2) FROM dataset WHERE TRIM(\"Reason\") = 'Damaged'",
+      "rows": [
+        [
+          949.35
+        ]
+      ],
+      "ordered": false
+    },
+    {
+      "id": "shop_returns-11",
+      "dataset": "shop_returns",
+      "difficulty": "time_series",
+      "question": "How many returns did the Old Town store have in each month? Return the first day of the month and the count, oldest first.",
+      "sql": "SELECT DATE_TRUNC('month', returned) AS m, COUNT(*) FROM dataset WHERE LOWER(TRIM(\"Store\")) = 'old town' GROUP BY m ORDER BY m",
+      "rows": [
+        [
+          "2025-02-01",
+          2
+        ],
+        [
+          "2025-03-01",
+          4
+        ],
+        [
+          "2025-04-01",
+          2
+        ],
+        [
+          "2025-05-01",
+          7
+        ],
+        [
+          "2025-06-01",
+          4
+        ],
+        [
+          "2025-07-01",
+          4
+        ],
+        [
+          "2025-08-01",
+          3
+        ],
+        [
+          "2025-09-01",
+          2
+        ]
+      ],
+      "ordered": true
+    },
+    {
+      "id": "shop_returns-12",
+      "dataset": "shop_returns",
+      "difficulty": "window_function",
+      "question": "For each store, which reason is the most common? Return the store in lower case, the reason and the number of returns. If reasons tie, return all of them.",
+      "sql": "SELECT LOWER(TRIM(\"Store\")) AS s, TRIM(\"Reason\") AS r, COUNT(*) AS n FROM dataset GROUP BY s, r QUALIFY RANK() OVER (PARTITION BY s ORDER BY n DESC) = 1",
+      "rows": [
+        [
+          "north gate",
+          "Damaged",
+          8
+        ],
+        [
+          "north gate",
+          "Wrong size",
+          8
+        ],
+        [
+          "airport",
+          "Wrong size",
+          13
+        ],
+        [
+          "old town",
+          "Wrong size",
+          10
+        ],
+        [
+          "harbour",
+          "Changed mind",
+          10
+        ]
+      ],
+      "ordered": false
+    }
+  ]
+}

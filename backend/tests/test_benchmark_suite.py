@@ -24,9 +24,10 @@ from benchmarks.suite import (
 SUITE = load_suite()
 HARD = load_suite(SUITES["hard"])
 TABLES = load_suite(SUITES["tables"])
+UNTIDY = load_suite(SUITES["untidy"])
 ANSWERABLE = [
     question
-    for suite in (SUITE, HARD, TABLES)
+    for suite in (SUITE, HARD, TABLES, UNTIDY)
     for question in suite.questions
     if not question.expects_clarification
 ]
@@ -74,6 +75,9 @@ def test_the_hard_datasets_are_the_ones_the_script_writes(
 
         assert (tmp_path / f"{name}.csv").read_bytes() == dataset_path(name).read_bytes()
     make_hard_data.club_files(random.Random(make_hard_data.SEED + 10))
+    make_hard_data.shop_returns(random.Random(make_hard_data.SEED + 20))
+    returns = dataset_path("shop_returns")
+    assert (tmp_path / returns.name).read_bytes() == returns.read_bytes()
     for path in tmp_path.glob("club_*.csv"):
         assert path.read_bytes() == dataset_path(path.stem).read_bytes()
 

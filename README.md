@@ -359,7 +359,7 @@ python -m benchmarks.run --model ollama/llama3.1:8b --output benchmarks/results/
 python -m benchmarks.run --model openai/<model> --limit 5
 ```
 
-The report shows accuracy (overall and per difficulty), SQL repair retries, median latency, tokens and estimated cost. `--suite hard` uses messy data and `--suite tables` joins, `--repeat 3` runs everything three times and shows the mean and the range. `--dataset`, `--difficulty` and `--limit` select questions, `--delay` spaces them out for rate-limited keys, and `--api-base` sets a custom server URL. `--profile plain` turns off the per-model tuning, `--set OPTION=VALUE` changes one option, and `--fallback` adds a backup model. Ambiguous questions pass only if the model asks for clarification. The Python analysis path is off during benchmarks, and hosted models are billed for every run.
+The report shows accuracy (overall and per difficulty), SQL repair retries, median latency, tokens and estimated cost. `--suite hard` uses messy data, `--suite untidy` values that need cleaning and `--suite tables` joins, `--repeat 3` runs everything three times and shows the mean and the range. `--dataset`, `--difficulty` and `--limit` select questions, `--delay` spaces them out for rate-limited keys, and `--api-base` sets a custom server URL. `--profile plain` turns off the per-model tuning, `--set OPTION=VALUE` changes one option, and `--fallback` adds a backup model. Ambiguous questions pass only if the model asks for clarification. The Python analysis path is off during benchmarks, and hosted models are billed for every run.
 
 ---
 

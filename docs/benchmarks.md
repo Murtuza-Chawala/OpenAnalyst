@@ -102,7 +102,7 @@ From `backend/`:
 python -m benchmarks.run --model ollama/qwen2.5-coder:3b                      # what the app uses
 python -m benchmarks.run --model ollama/qwen2.5-coder:3b --profile plain      # the baseline
 python -m benchmarks.run --model ollama/qwen2.5-coder:3b --set samples=1      # change one option
-python -m benchmarks.run --model ollama/qwen2.5-coder:3b --suite hard         # messy data; "tables" for joins
+python -m benchmarks.run --model ollama/qwen2.5-coder:3b --suite hard         # messy data; "untidy" for values that need cleaning, "tables" for joins
 python -m benchmarks.run --model ollama/qwen2.5-coder:3b --repeat 3           # mean and range
 python -m benchmarks.run --model ollama/qwen2.5-coder:3b --fallback openai/<model>
 ```

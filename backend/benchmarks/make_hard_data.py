@@ -157,7 +157,41 @@ def club_files(rng: random.Random) -> None:
     _write("club_goals", ["city", "month", "goal_units"], goals)
 
 
+def shop_returns(rng: random.Random) -> None:
+    """Stores and reasons typed by hand, refunds in euros and shares with a percent sign."""
+    stores = {
+        "North Gate": ["North Gate", "north gate", " North Gate"],
+        "Harbour": ["Harbour", "HARBOUR"],
+        "Old Town": ["Old Town", "Old Town ", "old town"],
+        "Airport": ["Airport"],
+    }
+    reasons = ["Damaged", "Wrong size", "Late", "Changed mind"]
+    clerks = ["Ines", "Tomas", "Yara", "Bo"]
+    rows = []
+    for number in range(1, 131):
+        store = rng.choice(list(stores))
+        reason = rng.choice(reasons)
+        clerk = rng.choice(clerks)
+        rows.append(
+            [
+                f"R-{number:04d}",
+                (date(2025, 2, 1) + timedelta(days=rng.randrange(240))).isoformat(),
+                rng.choice(stores[store]),
+                reason + rng.choice(["", "", " "]),
+                f"€{rng.randrange(5, 1900) + rng.choice([0, 0.25, 0.9]):,.2f}",
+                f"{rng.choice([0, 5, 10, 15, 25])}%",
+                rng.choice([clerk, clerk, clerk.upper()]),
+                rng.choice(["card", "cash", "voucher"]),
+            ]
+        )
+    header = [
+        "return_no", "returned", "Store", "Reason", "Refund", "Restock Fee", "Clerk", "paid_by",
+    ]  # fmt: skip
+    _write("shop_returns", header, rows)
+
+
 if __name__ == "__main__":
+    shop_returns(random.Random(SEED + 20))
     club_files(random.Random(SEED + 10))
     for number, make in enumerate((clinic_visits, fleet_trips, plant_output, donations)):
         make(random.Random(SEED + number))

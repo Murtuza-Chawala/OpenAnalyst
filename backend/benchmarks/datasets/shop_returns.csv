@@ -1,0 +1,131 @@
+return_no,returned,Store,Reason,Refund,Restock Fee,Clerk,paid_by
+R-0001,2025-09-11,Harbour,Changed mind,€621.25,5%,INES,card
+R-0002,2025-05-03,Airport,Wrong size ,"€1,250.90",25%,BO,cash
+R-0003,2025-09-20,Airport,Wrong size,€873.00,25%,BO,voucher
+R-0004,2025-04-07,north gate,Wrong size,"€1,568.00",25%,Tomas,cash
+R-0005,2025-05-30,Old Town,Wrong size,€537.25,15%,Yara,card
+R-0006,2025-02-15,HARBOUR,Late,"€1,851.00",5%,Bo,voucher
+R-0007,2025-07-02,North Gate,Changed mind,€86.00,10%,Yara,card
+R-0008,2025-04-19,north gate,Damaged,"€1,747.25",15%,Yara,cash
+R-0009,2025-05-19,HARBOUR,Late,€939.25,15%,YARA,voucher
+R-0010,2025-07-10,HARBOUR,Late ,€782.25,15%,Ines,cash
+R-0011,2025-09-13,Old Town ,Late,€382.00,5%,YARA,card
+R-0012,2025-05-03,HARBOUR,Wrong size,"€1,516.25",10%,Bo,voucher
+R-0013,2025-09-24,HARBOUR,Damaged ,€44.25,5%,Bo,card
+R-0014,2025-03-19,old town,Late,"€1,844.90",0%,Ines,voucher
+R-0015,2025-03-18,Airport,Changed mind ,€672.90,15%,Tomas,card
+R-0016,2025-03-13, North Gate,Damaged,€961.90,0%,Tomas,voucher
+R-0017,2025-05-09,Old Town ,Damaged,"€1,411.00",5%,Yara,voucher
+R-0018,2025-06-08,HARBOUR,Damaged,€859.00,25%,Yara,voucher
+R-0019,2025-02-07,Old Town ,Wrong size,€165.90,10%,Bo,voucher
+R-0020,2025-03-26,Old Town ,Changed mind,€19.90,5%,INES,voucher
+R-0021,2025-05-31,Old Town,Changed mind,€510.25,15%,Yara,voucher
+R-0022,2025-09-19,Airport,Late ,€919.25,0%,Bo,card
+R-0023,2025-07-20,Old Town,Wrong size,"€1,007.25",25%,BO,cash
+R-0024,2025-04-24,old town,Wrong size,€286.25,15%,Ines,card
+R-0025,2025-05-10,Old Town,Changed mind,"€1,834.00",10%,YARA,card
+R-0026,2025-07-06,Airport,Late,€287.90,0%,Ines,cash
+R-0027,2025-04-30,HARBOUR,Damaged ,€495.25,10%,Bo,voucher
+R-0028,2025-03-25, North Gate,Changed mind,€264.90,15%,Tomas,cash
+R-0029,2025-03-26,north gate,Wrong size,"€1,616.90",10%,Ines,cash
+R-0030,2025-05-21,Airport,Changed mind,"€1,737.90",5%,Yara,cash
+R-0031,2025-08-28,Airport,Changed mind,"€1,450.90",5%,INES,card
+R-0032,2025-08-10,Airport,Wrong size ,€206.25,5%,Bo,cash
+R-0033,2025-02-05,North Gate,Wrong size,€986.90,25%,Yara,card
+R-0034,2025-07-10,Airport,Wrong size,"€1,114.00",25%,Tomas,card
+R-0035,2025-03-06,old town,Damaged,"€1,410.90",0%,INES,card
+R-0036,2025-05-12,old town,Late,"€1,756.00",10%,Tomas,card
+R-0037,2025-02-15,north gate,Wrong size,€233.25,15%,Ines,cash
+R-0038,2025-07-13,North Gate,Late,€356.90,25%,Yara,card
+R-0039,2025-07-11,old town,Wrong size,"€1,463.00",25%,INES,cash
+R-0040,2025-04-30,north gate,Changed mind ,"€1,067.90",25%,Yara,voucher
+R-0041,2025-04-04,Old Town ,Late ,"€1,140.90",25%,Bo,card
+R-0042,2025-04-05, North Gate,Late ,"€1,346.90",5%,Ines,cash
+R-0043,2025-06-11,old town,Wrong size,€967.00,5%,Ines,cash
+R-0044,2025-07-21,HARBOUR,Late,"€1,460.25",5%,Ines,voucher
+R-0045,2025-06-19,Airport,Damaged,€900.90,25%,Tomas,voucher
+R-0046,2025-08-28,Harbour,Changed mind,"€1,014.25",10%,Tomas,voucher
+R-0047,2025-09-09,Airport,Wrong size,€439.00,25%,Bo,card
+R-0048,2025-03-16,HARBOUR,Wrong size,€746.90,25%,Yara,card
+R-0049,2025-07-29,Airport,Changed mind ,"€1,346.00",25%,Tomas,card
+R-0050,2025-05-07,Airport,Wrong size,"€1,608.90",5%,Tomas,cash
+R-0051,2025-08-09,old town,Damaged,€309.00,5%,Tomas,cash
+R-0052,2025-09-24,Harbour,Changed mind,€327.25,10%,Tomas,voucher
+R-0053,2025-06-01,Old Town ,Changed mind,€217.00,25%,Yara,voucher
+R-0054,2025-03-24,Harbour,Late,€340.90,10%,Ines,card
+R-0055,2025-09-16,Harbour,Changed mind ,"€1,256.25",0%,Ines,card
+R-0056,2025-03-15,Airport,Damaged,"€1,326.25",25%,Tomas,cash
+R-0057,2025-06-19,Airport,Wrong size,"€1,458.25",25%,Ines,cash
+R-0058,2025-09-09,old town,Wrong size ,"€1,092.25",25%,TOMAS,cash
+R-0059,2025-02-14,HARBOUR,Wrong size,€381.90,5%,YARA,voucher
+R-0060,2025-07-28,Airport,Changed mind,"€1,593.25",5%,Ines,cash
+R-0061,2025-07-09,Old Town,Wrong size,€306.90,5%,INES,card
+R-0062,2025-04-15,HARBOUR,Changed mind ,"€1,775.00",15%,TOMAS,cash
+R-0063,2025-04-12,North Gate,Changed mind,€65.25,10%,Bo,cash
+R-0064,2025-07-30,north gate,Wrong size,"€1,377.00",0%,TOMAS,voucher
+R-0065,2025-05-04,north gate,Damaged,"€1,684.00",5%,BO,cash
+R-0066,2025-05-25,Airport,Late,"€1,050.90",0%,Bo,voucher
+R-0067,2025-02-21,Harbour,Changed mind ,€737.00,0%,YARA,voucher
+R-0068,2025-04-25,north gate,Late,"€1,442.90",5%,Ines,voucher
+R-0069,2025-07-16,HARBOUR,Changed mind,"€1,129.00",25%,Ines,voucher
+R-0070,2025-09-18,HARBOUR,Wrong size ,"€1,780.90",5%,INES,voucher
+R-0071,2025-04-25,Airport,Changed mind,"€1,850.25",5%,Yara,card
+R-0072,2025-07-15,Airport,Damaged ,"€1,786.90",15%,Tomas,cash
+R-0073,2025-08-27,old town,Changed mind ,"€1,649.25",0%,TOMAS,cash
+R-0074,2025-06-10,Airport,Damaged,€210.25,25%,BO,voucher
+R-0075,2025-05-19,Harbour,Damaged,€339.00,0%,INES,cash
+R-0076,2025-07-04,Old Town,Changed mind,€614.90,5%,Yara,cash
+R-0077,2025-02-28,Old Town,Wrong size,€703.90,25%,Ines,cash
+R-0078,2025-08-07,Harbour,Late ,"€1,231.90",25%,TOMAS,voucher
+R-0079,2025-08-23,Airport,Late,"€1,188.25",25%,Tomas,card
+R-0080,2025-07-13,Airport,Damaged,€595.90,15%,Yara,voucher
+R-0081,2025-09-04,Airport,Changed mind ,€925.00,5%,Ines,cash
+R-0082,2025-07-03,HARBOUR,Changed mind,€66.00,25%,Tomas,voucher
+R-0083,2025-07-07,Harbour,Late ,€661.00,10%,YARA,cash
+R-0084,2025-06-01, North Gate,Late ,"€1,898.00",15%,TOMAS,cash
+R-0085,2025-09-05,Airport,Late ,€312.00,15%,Tomas,voucher
+R-0086,2025-08-25,Airport,Damaged,"€1,216.00",5%,Ines,cash
+R-0087,2025-07-18,Harbour,Late,"€1,435.00",0%,Ines,cash
+R-0088,2025-06-23,Airport,Damaged,€907.90,25%,INES,card
+R-0089,2025-03-30,North Gate,Wrong size,€754.25,25%,BO,cash
+R-0090,2025-03-21,Harbour,Changed mind,€786.00,10%,Ines,voucher
+R-0091,2025-03-31,Harbour,Wrong size,€123.90,15%,Bo,card
+R-0092,2025-08-16,Harbour,Late,€638.90,10%,Tomas,card
+R-0093,2025-04-15,Airport,Wrong size ,"€1,337.25",0%,Tomas,voucher
+R-0094,2025-09-10,Airport,Damaged ,"€1,808.00",15%,Tomas,voucher
+R-0095,2025-08-20,old town,Damaged ,"€1,296.00",0%,Yara,card
+R-0096,2025-05-05,Old Town,Wrong size,"€1,594.25",5%,Tomas,card
+R-0097,2025-06-19,north gate,Damaged,€592.25,15%,Bo,card
+R-0098,2025-06-13,north gate,Damaged ,€162.25,10%,Tomas,cash
+R-0099,2025-06-01,north gate,Changed mind,€352.00,0%,Yara,cash
+R-0100,2025-08-29,Airport,Changed mind ,"€1,398.90",15%,Yara,voucher
+R-0101,2025-02-25,Harbour,Changed mind,€779.00,0%,BO,voucher
+R-0102,2025-04-05,HARBOUR,Wrong size ,"€1,423.00",25%,Tomas,cash
+R-0103,2025-03-12,Airport,Changed mind,"€1,053.00",15%,Bo,card
+R-0104,2025-06-05,Airport,Changed mind ,"€1,123.90",10%,YARA,cash
+R-0105,2025-06-09,Old Town,Damaged ,€543.25,5%,YARA,voucher
+R-0106,2025-07-08, North Gate,Late,€369.90,25%,Yara,card
+R-0107,2025-02-12, North Gate,Damaged ,€585.90,10%,Yara,card
+R-0108,2025-03-19,Airport,Wrong size,"€1,348.25",5%,Bo,voucher
+R-0109,2025-08-02,north gate,Changed mind ,€933.25,25%,Bo,card
+R-0110,2025-03-20,Old Town ,Damaged,"€1,691.25",0%,INES,card
+R-0111,2025-02-05, North Gate,Late,"€1,581.25",5%,Tomas,cash
+R-0112,2025-07-21, North Gate,Damaged ,€250.90,5%,TOMAS,cash
+R-0113,2025-07-16,HARBOUR,Damaged ,"€1,248.00",0%,Ines,voucher
+R-0114,2025-09-28,North Gate,Wrong size,€688.90,10%,Yara,cash
+R-0115,2025-07-02,Airport,Damaged ,"€1,571.00",15%,Yara,cash
+R-0116,2025-04-29,Airport,Damaged,"€1,201.25",15%,Bo,voucher
+R-0117,2025-06-11,HARBOUR,Damaged ,"€1,163.90",0%,Bo,cash
+R-0118,2025-07-23, North Gate,Damaged ,€160.90,15%,Yara,cash
+R-0119,2025-09-07,Airport,Wrong size,"€1,334.90",5%,Bo,voucher
+R-0120,2025-04-10,North Gate,Changed mind,"€1,143.25",25%,Yara,cash
+R-0121,2025-02-03,North Gate,Wrong size,€886.90,10%,Ines,card
+R-0122,2025-08-19,Airport,Wrong size,€90.00,5%,Yara,cash
+R-0123,2025-02-20,Airport,Wrong size ,€800.00,15%,Ines,cash
+R-0124,2025-05-05,Old Town ,Changed mind,€347.90,25%,TOMAS,cash
+R-0125,2025-02-09,Airport,Wrong size,€335.90,10%,YARA,voucher
+R-0126,2025-02-12,Airport,Late ,€137.90,0%,INES,card
+R-0127,2025-07-12,Airport,Late,€286.90,15%,Ines,card
+R-0128,2025-06-11,Old Town ,Changed mind,"€1,756.90",0%,Ines,card
+R-0129,2025-08-18,north gate,Late,"€1,155.00",15%,BO,voucher
+R-0130,2025-09-14,Airport,Changed mind,€413.00,15%,Tomas,cash
