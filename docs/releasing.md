@@ -1,5 +1,8 @@
 # Releasing a version
 
+Set the version in `backend/pyproject.toml`, `backend/app/main.py` and `frontend/package.json` (then run
+`npm install` in `frontend/`), and write `docs/releases/<tag>.md`. Once that is on `main`:
+
 ```bash
 git checkout main && git pull
 git tag v1.0.0 && git push origin v1.0.0
