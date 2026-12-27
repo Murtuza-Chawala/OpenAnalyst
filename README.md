@@ -180,7 +180,7 @@ cd OpenAnalyst
 ### 2. Backend
 ```bash
 cd backend
-python -m venv .venv
+python3 -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -e ".[dev]"
 cp .env.example .env               # then edit values
@@ -192,6 +192,7 @@ API docs: http://localhost:8000/docs
 Authentication endpoints are available under `/api/v1/auth`: `POST /register`, `POST /login`, `POST /refresh`, `POST /logout`, and the protected `GET /me`. Signing in returns a short-lived access token and sets the session as an HTTP-only cookie, which only `/refresh` and `/logout` read. Send the access token as `Authorization: Bearer <access_token>` to protected API routes. Apply migrations with `alembic upgrade head` before using these endpoints.
 
 ### 3. Frontend
+In a second terminal, from the `OpenAnalyst` folder:
 ```bash
 cd frontend
 npm install
