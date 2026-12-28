@@ -1,5 +1,5 @@
 'use client';
-import { ArrowUpRight, ChartColumn, Check, Code, Copy, Info, LoaderCircle, Play, Table2 } from 'lucide-react';
+import { ArrowUpRight, ChartColumn, Check, Code, Copy, Download, Info, LoaderCircle, Play, Table2 } from 'lucide-react';
 import { lazy, Suspense, useEffect, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
@@ -7,6 +7,8 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Segmented } from '@/kit/ui-patterns/segmented';
 
 import type { Turn } from '../api/ask';
+import { tableCsv } from '../api/csv';
+import { saveBlob } from '../api/download';
 import { FeedbackBar } from './FeedbackBar';
 import { ErrorAlert, PANEL } from './Page';
 import { PinButton } from './PinButton';
@@ -70,7 +72,17 @@ function Evidence({ turn, onRun }: { turn: Turn; onRun: (sql: string) => void })
           </Suspense>
         ))}
         {view === 'chart' && chart?.note && <p className="text-muted-foreground text-sm">{chart.note}</p>}
-        {view === 'table' && tables.map((table, i) => <ResultTable key={i} columns={table.columns} rows={table.rows} />)}
+        {view === 'table' && tables.map((table, i) => (
+          <div key={i} className="space-y-2">
+            <ResultTable columns={table.columns} rows={table.rows} />
+            <Button variant="outline" size="sm" onClick={() => {
+              const csv = tableCsv(table.columns, table.rows);
+              saveBlob(new Blob(['\uFEFF', csv], { type: 'text/csv;charset=utf-8' }), `answer-${i + 1}.csv`);
+            }}>
+              <Download /> Download CSV
+            </Button>
+          </div>
+        ))}
         {view === 'code' && turn.code && <><pre className="bg-muted overflow-auto rounded-lg p-3 text-sm">{turn.code}</pre><CopyButton text={turn.code} /></>}
         {view === 'code' && !turn.code && (
           <>
