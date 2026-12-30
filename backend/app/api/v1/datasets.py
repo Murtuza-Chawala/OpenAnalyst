@@ -58,6 +58,7 @@ UploadedFile = Annotated[UploadFile, File(...)]
 
 ALLOWED_MIME_TYPES = {
     ".csv": {"text/csv", "application/csv", "application/vnd.ms-excel", "text/plain"},
+    ".tsv": {"text/tab-separated-values", "text/plain"},
     ".xlsx": {
         "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
         "application/zip",
@@ -121,15 +122,16 @@ def _validate_file_content(path: Path, extension: str, size: int) -> None:
                 raise HTTPException(status_code=415, detail="Invalid JSON file") from error
             if not prefix.startswith(("{", "[", '"', "-")) and not prefix[:1].isdigit():
                 raise HTTPException(status_code=415, detail="Invalid JSON file")
-        elif extension == ".csv":
+        elif extension in (".csv", ".tsv"):
+            invalid = f"Invalid {extension[1:].upper()} file"
             try:
                 encoding = detect_encoding(header)
                 decoder = codecs.getincrementaldecoder(encoding)()
                 decoded = decoder.decode(header, final=size <= len(header))
             except (CsvLoadError, LookupError, UnicodeDecodeError) as error:
-                raise HTTPException(status_code=415, detail="Invalid CSV file") from error
+                raise HTTPException(status_code=415, detail=invalid) from error
             if any(ord(char) < 32 and char not in ("\r", "\n", "\t") for char in decoded):
-                raise HTTPException(status_code=415, detail="Invalid CSV file")
+                raise HTTPException(status_code=415, detail=invalid)
 
 
 def _to_summary_item(dataset: Dataset) -> DatasetSummaryItem:

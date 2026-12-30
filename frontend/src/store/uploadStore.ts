@@ -4,7 +4,7 @@ import { create } from 'zustand';
 import { errorMessage, needsUpgrade } from '../api/errors';
 import { uploadDataset } from '../api/upload';
 
-export const ACCEPTED = ['.csv', '.xlsx', '.xls', '.json', '.parquet'];
+export const ACCEPTED = ['.csv', '.tsv', '.xlsx', '.xls', '.json', '.parquet'];
 
 export interface Upload {
   id: string;

@@ -8,7 +8,7 @@ import { Preview } from "@/components/preview"
 import { useAuthStore } from "@/src/store/authStore"
 
 const STEPS = [
-  [DatabaseIcon, "Upload a file", "Add CSV, Excel, JSON or Parquet. Column types and missing values are profiled for you."],
+  [DatabaseIcon, "Upload a file", "Add CSV, TSV, Excel, JSON or Parquet. Column types and missing values are profiled for you."],
   [KeyRoundIcon, "Connect your model", "Use a key from the provider you already pay for, or a local model."],
   [MessagesSquareIcon, "Ask and check", "Read the answer, then inspect, edit and re-run the SQL."],
 ] as const

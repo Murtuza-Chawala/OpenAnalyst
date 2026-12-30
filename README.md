@@ -41,7 +41,7 @@ Before the app looked for vague questions itself, three of the four local models
 ## 🚀 Features
 
 ### Core
-- 📁 Upload CSV, Excel, JSON, and Parquet files; each upload is converted to a typed Parquet dataset with DuckDB
+- 📁 Upload CSV, TSV, Excel, JSON, and Parquet files; each upload is converted to a typed Parquet dataset with DuckDB
 - 🔍 Automatic data profiling: types, missing values, duplicates, outliers, distributions
 - 💬 Natural-language chat with follow-up memory ("now split that by city")
 - 📊 Interactive **Apache ECharts** visualizations, editable by chat ("make it a bar chart, top 10")
