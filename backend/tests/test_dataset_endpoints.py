@@ -104,6 +104,29 @@ def test_upload_tsv_shows_its_columns_and_rows(client: TestClient) -> None:
     ]
 
 
+def test_upload_single_column_tsv_preserves_commas(client: TestClient) -> None:
+    token = register_user(client, "single-column-tsv@example.com")
+    headers = {"Authorization": f"Bearer {token}"}
+    content = b"place\nParis, France\nRome, Italy\n"
+
+    response = client.post(
+        "/api/v1/datasets",
+        headers=headers,
+        files={"file": ("places.tsv", content, "text/tab-separated-values")},
+    )
+
+    assert response.status_code == 201, response.text
+    payload = response.json()
+    assert payload["file_format"] == "tsv"
+    assert payload["row_count"] == 2
+    assert payload["column_count"] == 1
+
+    preview = client.get(f"/api/v1/datasets/{payload['id']}/preview", headers=headers)
+    assert preview.status_code == 200, preview.text
+    assert [column["name"] for column in preview.json()["columns"]] == ["place"]
+    assert preview.json()["rows"] == [{"place": "Paris, France"}, {"place": "Rome, Italy"}]
+
+
 def test_upload_rejects_a_binary_file_named_tsv(client: TestClient) -> None:
     token = register_user(client, "binary-tsv@example.com")
 
