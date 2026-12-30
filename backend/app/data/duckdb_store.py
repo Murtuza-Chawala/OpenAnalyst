@@ -43,8 +43,8 @@ def _new_temp_csv(directory: Path) -> Path:
         return Path(output.name)
 
 
-def _csv_to_normalized_csv(source: Path, directory: Path) -> Path:
-    table = load_csv(source)
+def _csv_to_normalized_csv(source: Path, directory: Path, *, delimiter: str | None = None) -> Path:
+    table = load_csv(source, delimiter=delimiter)
     normalized = _new_temp_csv(directory)
     try:
         with normalized.open("w", encoding="utf-8", newline="") as output:
@@ -230,7 +230,9 @@ def convert_to_parquet(source: Path, source_format: str, destination: Path) -> P
     connection = duckdb.connect(database=":memory:")
     try:
         if source_format in ("csv", "tsv"):
-            normalized_source = _csv_to_normalized_csv(source, destination.parent)
+            normalized_source = _csv_to_normalized_csv(
+                source, destination.parent, delimiter="\t" if source_format == "tsv" else None
+            )
             relation_sql = f"read_csv_auto({_sql_path(normalized_source)}, header = true)"
         elif source_format == "xlsx":
             normalized_source = _xlsx_to_csv(source, destination.parent)
