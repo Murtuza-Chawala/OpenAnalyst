@@ -77,6 +77,46 @@ def test_get_dataset_returns_metadata_and_annotations_with_ownership_checks(
     assert client.get(f"/api/v1/datasets/{uuid4()}", headers=owner_headers).status_code == 404
 
 
+def test_upload_tsv_shows_its_columns_and_rows(client: TestClient) -> None:
+    token = register_user(client, "tsv@example.com")
+    headers = {"Authorization": f"Bearer {token}"}
+    content = b"order_id\tplace\ttotal\n1\tParis, France\t12.5\n2\tRome, Italy\t4.0\n"
+
+    response = client.post(
+        "/api/v1/datasets",
+        headers=headers,
+        files={"file": ("orders.tsv", content, "text/tab-separated-values")},
+    )
+
+    assert response.status_code == 201, response.text
+    assert response.json()["name"] == "orders"
+    assert response.json()["file_format"] == "tsv"
+    preview = client.get(f"/api/v1/datasets/{response.json()['id']}/preview", headers=headers)
+    assert preview.status_code == 200, preview.text
+    assert [column["name"] for column in preview.json()["columns"]] == [
+        "order_id",
+        "place",
+        "total",
+    ]
+    assert preview.json()["rows"] == [
+        {"order_id": 1, "place": "Paris, France", "total": 12.5},
+        {"order_id": 2, "place": "Rome, Italy", "total": 4.0},
+    ]
+
+
+def test_upload_rejects_a_binary_file_named_tsv(client: TestClient) -> None:
+    token = register_user(client, "binary-tsv@example.com")
+
+    response = client.post(
+        "/api/v1/datasets",
+        headers={"Authorization": f"Bearer {token}"},
+        files={"file": ("fake.tsv", bytes(range(256)), "text/tab-separated-values")},
+    )
+
+    assert response.status_code == 415
+    assert response.json()["error"]["message"] == "Invalid TSV file"
+
+
 def test_delete_dataset_removes_db_record_and_parquet_file(
     client: TestClient, tmp_path: Path
 ) -> None:

@@ -49,7 +49,7 @@ It exists only in your copy of the app. Any email works, because no mail is sent
 
 ## 3. Add data
 
-Open **Datasets** and drop a CSV, Excel, JSON or Parquet file on the page. No file at hand? Use one from
+Open **Datasets** and drop a CSV, TSV, Excel, JSON or Parquet file on the page. No file at hand? Use one from
 the `sample_data` folder, such as `store_orders.csv`.
 
 The **Data**, **Profile**, **Insights** and **Analyse** tabs work right away, without a model.

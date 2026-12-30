@@ -229,7 +229,7 @@ def convert_to_parquet(source: Path, source_format: str, destination: Path) -> P
     normalized_source: Path | None = None
     connection = duckdb.connect(database=":memory:")
     try:
-        if source_format == "csv":
+        if source_format in ("csv", "tsv"):
             normalized_source = _csv_to_normalized_csv(source, destination.parent)
             relation_sql = f"read_csv_auto({_sql_path(normalized_source)}, header = true)"
         elif source_format == "xlsx":

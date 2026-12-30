@@ -61,7 +61,7 @@ export function UploadDropzone() {
         </span>
         <span className="min-w-0 flex-1">
           <span className="block font-semibold">{dragging ? 'Drop to upload' : 'Drop files here or click to choose'}</span>
-          <span className="text-muted-foreground block text-sm">CSV, Excel, JSON or Parquet</span>
+          <span className="text-muted-foreground block text-sm">CSV, TSV, Excel, JSON or Parquet</span>
         </span>
         <input
           type="file"

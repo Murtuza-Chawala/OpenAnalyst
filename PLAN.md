@@ -331,7 +331,7 @@ A phased, step-by-step plan to build a **bring-your-own-key AI Data Analyst plat
 - [x] Move the session out of local storage into an HTTP-only cookie
 - [x] README: the real frontend stack, an accurate roadmap, and the benchmark table near the top
 - [x] Untidy values: find stray spaces, mixed spellings and amounts stored as text, tell the model how to clean them, and show the gain on questions no prompt was tuned on
-  - [ ] Measure the hosted models on the older messy questions again
+  - [x] Measure the hosted models on the older messy questions again
 
 ### Done when
 - [x] Every number in the README comes from repeated runs

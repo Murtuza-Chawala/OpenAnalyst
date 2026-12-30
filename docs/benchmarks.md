@@ -2,7 +2,7 @@
 
 How well language models answer questions about a dataset, where they fail, and which prompt options help them.
 
-Measured from 2026-12-25 to 27. The local models ran with Ollama on GitHub-hosted runners (CPU only). Every setup ran **three times**, unless a table says otherwise; the tables show the mean and the lowest and highest run. [Raw numbers](https://github.com/Slok9931/OpenAnalyst/blob/main/backend/benchmarks/results.json), runs: [messy and untidy data](https://github.com/Slok9931/OpenAnalyst/actions/runs/52085693930), [tidy data](https://github.com/Slok9931/OpenAnalyst/actions/runs/51730751860), [joins](https://github.com/Slok9931/OpenAnalyst/actions/runs/51732205180), [before the vague check](https://github.com/Slok9931/OpenAnalyst/actions/runs/51730401392).
+Measured from 2026-12-25 to 30. The local models ran with Ollama on GitHub-hosted runners (CPU only). Every setup ran **three times**, unless a table says otherwise; the tables show the mean and the lowest and highest run. [Raw numbers](https://github.com/Slok9931/OpenAnalyst/blob/main/backend/benchmarks/results.json), runs: [messy and untidy data](https://github.com/Slok9931/OpenAnalyst/actions/runs/52085693930), [tidy data](https://github.com/Slok9931/OpenAnalyst/actions/runs/51730751860), [joins](https://github.com/Slok9931/OpenAnalyst/actions/runs/51732205180), [before the vague check](https://github.com/Slok9931/OpenAnalyst/actions/runs/51730401392).
 
 ## Scores
 
@@ -32,11 +32,11 @@ The app used to trim values before it showed them to a model, so `Cardiology` ap
 | `qwen2.5-coder:3b` | 0% | 67% | 44% | 60% |
 | `qwen2.5-coder:7b` | 8% | 92% | 53% | 62% |
 | `llama3.1:8b` | 8% | 81% | 44% | 62% |
-| `gpt-oss-20b` (hosted, 2 runs) | 25% | 100% | 77% | not measured yet |
-| `gpt-oss-120b` (hosted, 2 runs) | 42% | 100% | 81% | not measured yet |
-| `qwen3.8-27b` (hosted, 2 runs) | 42% | 100% | 85% | not measured yet |
+| `gpt-oss-20b` (hosted, 2 runs) | 25% | 100% | 77% | 88% |
+| `gpt-oss-120b` (hosted, 2 runs) | 42% | 100% | 81% | 88% |
+| `qwen3.8-27b` (hosted, 2 runs) | 42% | 100% | 85% | 96% |
 
-Runs on untidy values: [before](https://github.com/Slok9931/OpenAnalyst/actions/runs/52074911749), [before, hosted](https://github.com/Slok9931/OpenAnalyst/actions/runs/52083026467), [after](https://github.com/Slok9931/OpenAnalyst/actions/runs/52085693930), [after, hosted](https://github.com/Slok9931/OpenAnalyst/actions/runs/52086053737).
+Runs on untidy values: [before](https://github.com/Slok9931/OpenAnalyst/actions/runs/52074911749), [before, hosted](https://github.com/Slok9931/OpenAnalyst/actions/runs/52083026467), [after](https://github.com/Slok9931/OpenAnalyst/actions/runs/52085693930), [after, hosted](https://github.com/Slok9931/OpenAnalyst/actions/runs/52086053737). The hosted runs on messy data are listed under [hosted models](#hosted-models); two of the three were measured three times before the advice.
 
 - **The questions on untidy values were written before any model was tried on them**, so the advice was not made to fit them. One later fix came from looking at the answers: a query that shows `LOWER(clerk) AS clerk` and groups by `clerk` is now grouped by what it shows. It changed 4 of the 1,715 queries on record, all from wrong to right.
 - **They test one thing.** 100% means that a model follows the advice, not that it is always right.
@@ -44,19 +44,19 @@ Runs on untidy values: [before](https://github.com/Slok9931/OpenAnalyst/actions/
 
 ## Hosted models
 
-Groq's free plan allows 100 requests a day for each model, so hosted models were only measured on messy data and untidy values. The scores on messy data are from **before** the advice on cleaning.
+Groq's free plan allows 100 requests a day for each model, so hosted models were only measured on messy data and untidy values.
 
-| Model on Groq | Runs | Messy data (26) | Vague questions (12) | List price of one run |
-|---|---|---|---|---|
-| `qwen3.8-27b` | 2 | 85% (22 to 22) | 12/12 | $0.03 |
-| `gpt-oss-120b` | 3 | 81% (21 to 21) | 12/12 | $0.02 |
-| `gpt-oss-20b` | 3 | 77% (20 to 20) | 12/12 | $0.01 |
+| Model on Groq | Runs | Messy data (26) | Before the advice | Vague questions (12) | List price of one run |
+|---|---|---|---|---|---|
+| `qwen3.8-27b` | 2 | 96% (25 to 25) | 85% | 12/12 | $0.03 |
+| `gpt-oss-120b` | 2 | 88% (22 to 24) | 81% | 12/12 | $0.02 |
+| `gpt-oss-20b` | 2 | 88% (23 to 23) | 77% | 12/12 | $0.01 |
 
-The gaps between the three are one question each, which is too little to rank them.
+The gaps between the three are two questions, over two runs, which is too little to rank them.
 
-- **What they missed:** the same few questions every time. 23 of the 41 failures were values that were not cleaned, such as department names with stray spaces, and 12 were filters.
-- **Rate limits:** Groq refused one request in the second Qwen run, which counts as wrong. Two more Qwen runs lost four and [three](https://github.com/Slok9931/OpenAnalyst/actions/runs/51931670673) questions that way (each scored 20 of 26) and are left out. Every question that Qwen did answer had the same result in all four runs. The benchmark now waits and asks such a question again.
-- **Runs:** [1](https://github.com/Slok9931/OpenAnalyst/actions/runs/51734240584), [2](https://github.com/Slok9931/OpenAnalyst/actions/runs/51735862955), [3](https://github.com/Slok9931/OpenAnalyst/actions/runs/51756915368), [4](https://github.com/Slok9931/OpenAnalyst/actions/runs/51844092911), [5](https://github.com/Slok9931/OpenAnalyst/actions/runs/51886168443)
+- **What they miss:** mostly the same few questions every time. 10 of the 14 failures are filters and 4 are calculations. Before the advice, 23 of 41 were values that were not cleaned, such as department names with stray spaces. None are now.
+- **Rate limits:** no question was lost to them in the new runs. Before the advice, Groq refused one request in the second Qwen run, which counts as wrong. Two more Qwen runs lost four and [three](https://github.com/Slok9931/OpenAnalyst/actions/runs/51931670673) questions that way (each scored 20 of 26) and are left out. Every question that Qwen did answer had the same result in all four of those runs. The benchmark now waits and asks such a question again.
+- **Runs:** [1](https://github.com/Slok9931/OpenAnalyst/actions/runs/52190843914), [2](https://github.com/Slok9931/OpenAnalyst/actions/runs/52769191920). Before the advice: [1](https://github.com/Slok9931/OpenAnalyst/actions/runs/51734240584), [2](https://github.com/Slok9931/OpenAnalyst/actions/runs/51735862955), [3](https://github.com/Slok9931/OpenAnalyst/actions/runs/51756915368), [4](https://github.com/Slok9931/OpenAnalyst/actions/runs/51844092911), [5](https://github.com/Slok9931/OpenAnalyst/actions/runs/51886168443)
 
 ## Why answers fail
 
