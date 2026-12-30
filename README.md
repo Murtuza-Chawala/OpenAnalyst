@@ -2,9 +2,13 @@
 
 **An open-source, bring-your-own-key AI Data Analyst. Upload a dataset, ask questions in plain English, and get verified answers, charts, and reproducible code, using any LLM provider you choose, including fully local models.**
 
-> **Status:** Beta. It works from upload to dashboard, and contributions are welcome: start with a [good first issue](https://github.com/Slok9931/OpenAnalyst/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) and the [contribution guide](./CONTRIBUTING.md). [PLAN.md](./PLAN.md) shows what is next.
->
-> **Name:** *OpenAnalyst* signals "open" (open source, open to any model provider).
+[![CI](https://github.com/Slok9931/OpenAnalyst/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Slok9931/OpenAnalyst/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/Slok9931/OpenAnalyst)](https://github.com/Slok9931/OpenAnalyst/releases/latest)
+[![License: MIT](https://img.shields.io/github/license/Slok9931/OpenAnalyst)](./LICENSE)
+
+**[Get started](#-getting-started)** · **[Contribute in 5 steps](#-contributing)** · **[Good first issues](https://github.com/Slok9931/OpenAnalyst/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)** · **[Guides](#-guides)**
+
+> **Status:** `v1.0.0` is the first release. It works from upload to dashboard, and it still gets things wrong: see [how good the answers are](#how-good-are-the-answers). *OpenAnalyst* signals "open": open source, and open to any model provider.
 
 ![The demo: asking which region brings in the most revenue, the answer with its chart, and a dashboard](docs/images/demo.gif)
 
@@ -183,20 +187,18 @@ cd backend
 python3 -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -e ".[dev]"
-cp .env.example .env               # then edit values
+cp .env.example .env               # the defaults work on your computer
 alembic upgrade head                # create/update the application tables
 uvicorn app.main:app --reload --port 8000
 ```
 API docs: http://localhost:8000/docs
-
-Authentication endpoints are available under `/api/v1/auth`: `POST /register`, `POST /login`, `POST /refresh`, `POST /logout`, and the protected `GET /me`. Signing in returns a short-lived access token and sets the session as an HTTP-only cookie, which only `/refresh` and `/logout` read. Send the access token as `Authorization: Bearer <access_token>` to protected API routes. Apply migrations with `alembic upgrade head` before using these endpoints.
 
 ### 3. Frontend
 In a second terminal, from the `OpenAnalyst` folder:
 ```bash
 cd frontend
 npm install
-cp .env.example .env               # set NEXT_PUBLIC_API_URL=http://localhost:8000
+cp .env.example .env               # already points to the backend above
 npm run dev
 ```
 App: http://localhost:5173
@@ -245,56 +247,26 @@ Then create your account and set `REGISTRATION_ENABLED=false` in `.env`, so stra
 
 ---
 
+## 🤝 Contributing
+
+You need no API key, and your first pull request can be small.
+
+1. **Pick an issue.** The [good first issues](https://github.com/Slok9931/OpenAnalyst/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) name the files to change and how to test. Leave a comment, so that two people don't do the same work.
+2. **Fork and branch from `dev`**, not from `main`. The [exact commands](./CONTRIBUTING.md#get-the-code) are in the contribution guide.
+3. **Set it up** with the steps above.
+4. **Make the change**, with a test that fails without it, and [run the checks](./CONTRIBUTING.md#check-your-change).
+5. **Open a pull request against `dev`.**
+
+Something broken, an idea, a question, or just an opinion? [Open an issue](https://github.com/Slok9931/OpenAnalyst/issues/new/choose) and pick a form. Security problems go in [a private report](./SECURITY.md).
+
+---
+
 ## ⚙️ Configuration
 
-`backend/.env`
+The defaults work on your own computer. Settings live in `backend/.env`, copied from `.env.example`.
 
-Provider connections can be checked with the protected `POST /api/v1/providers/test`. Send either `{"config_id": "..."}` for a saved configuration or `{"provider": "...", "model": "...", "api_key": "..."}`. The endpoint makes one tiny request and always answers `200` with `ok` and, on failure, an `error` whose `code` is one of `invalid_api_key`, `quota_exceeded`, `rate_limited`, `model_not_found`, `timeout`, `network_error`, `invalid_request`, `provider_error` or `unknown_error`, plus a plain-language `message`.
-
-Model capabilities are available from the protected `GET /api/v1/models?provider=<id>` (chat models for a provider) and `GET /api/v1/models/capabilities?provider=<id>&model=<name>` (any model name, including custom or local ones). Each result reports `supports_json_schema`, `supports_tool_calling`, `supports_streaming`, `context_window` and `max_output_tokens`. `supports_json_schema` and `supports_tool_calling` are `null` when a model is not in the catalog, meaning unknown rather than unsupported. `source` says where the values came from (`catalog`, `provider_default` or `unknown`), and `context_window_is_upper_bound` is `true` for self-hosted servers, whose loaded context may be smaller than the model maximum.
-
-Every recorded LLM call stores its provider, model, purpose, prompt/completion/total tokens, estimated cost in USD and latency in the `llm_calls` table (never prompts, answers or keys); run `alembic upgrade head` to create it. When a provider does not report usage, tokens are estimated locally and offline and flagged `estimated`. `cost.source` is `catalog` (priced from LiteLLM's model data), `local` (Ollama, free) or `unknown` (no price known, reported as `null` rather than zero). Costs are estimates and do not model discounts such as prompt caching or volume tiers. `GET /api/v1/usage/summary?days=<n>` returns your totals and a per provider and model breakdown, and `POST /api/v1/providers/test` now returns `usage` and `cost` for the test call.
-
-Supported providers, error codes, retry and timeout behavior, and how to run the opt-in live tests are described in `docs/providers.md`. Retries cover rate limits, provider outages and connection errors; empty accounts, bad keys and missing models fail immediately.
-
-Generate an encryption key with `python -c "from app.core.encryption import generate_encryption_key as g; print(g())"` from the `backend` directory. Stored provider keys are encrypted at rest and are never returned by the API; see `docs/decisions/0005-server-side-key-encryption.md` for the design and key rotation.
-
-Backend configuration is loaded by Pydantic Settings from environment variables and `backend/.env` when the API runs from the backend directory. `CORS_ORIGINS` accepts a comma-separated list of origins.
-
-| Variable | Description | Example |
-|---|---|---|
-| `DATABASE_URL` | App database | `postgresql+psycopg://user:pass@localhost/openanalyst` |
-| `SECRET_KEY` | JWT signing secret | *(generate a long random string)* |
-| `ENVIRONMENT` | `production` refuses to start with the default or a short `SECRET_KEY` | `development` |
-| `REGISTRATION_ENABLED` | Whether new accounts can be created | `true` |
-| `DEMO_MODE` | Adds **Try the demo** to the sign-in page: made-up data and no key. See [Let people try it](./docs/demo.md) | `false` |
-| `CUSTOM_MODEL_ADDRESSES_ENABLED` | Lets users enter a model address, for Ollama and OpenAI-compatible servers. Set to `false` on a shared server, because the server calls the addresses users enter | `true` |
-| `KEY_STORAGE_MODE` | `browser` (keys sent per request) or `server` (encrypted at rest) | `browser` |
-| `ENCRYPTION_KEY` | Required if `KEY_STORAGE_MODE=server` | *(32-byte base64 key)* |
-| `ENCRYPTION_KEY_PREVIOUS` | Comma-separated retired master keys, kept only while rotating | *(32-byte base64 keys)* |
-| `LLM_MAX_RETRIES` | Retries for rate limits, provider outages and connection errors | `2` |
-| `LLM_RETRY_BASE_DELAY_SECONDS` | First retry delay; later delays double with jitter | `1.0` |
-| `SANDBOX_BACKEND` | `docker`, `e2b`, or `local-dev` (⚠️ unsafe) | `docker` |
-| `DATABASE_CONNECTORS_ENABLED` | Lets users import tables from PostgreSQL and MySQL. Set to `false` on a shared server, because the server opens connections to the hosts users enter | `true` |
-| `MAX_UPLOAD_MB` | Upload limit | `200` |
-| `UPLOAD_STORAGE_DIR` | Local directory for uploaded dataset files | `./storage/uploads` |
-| `MAX_REQUEST_SIZE_MB` | Maximum size for any request body | `200` |
-| `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` | Both keys turn on the Free and Pro plans. Without them every feature is free. See [Selling Pro](./docs/payments.md) | *(empty)* |
-| `RAZORPAY_WEBHOOK_SECRET` | Lets Razorpay report payments and refunds | *(empty)* |
-| `PRO_MONTHLY_INR`, `PRO_YEARLY_INR` | Prices in whole rupees | `499`, `4999` |
-| `PRO_EMAILS` | Comma-separated accounts that always have Pro, such as your own | *(empty)* |
-| `CORS_ORIGINS` | Allowed frontend origins | `http://localhost:5173` |
-| `RATE_LIMIT_REQUESTS` | Requests allowed per client within the rate-limit window | `120` |
-| `RATE_LIMIT_WINDOW_SECONDS` | Rate-limit window length in seconds | `60` |
-| `CONVERSATION_RETENTION_DAYS` | Days to keep conversations nobody opened again. `0` means forever. See [What is kept](./docs/data.md) | `0` |
-| `SENTRY_DSN` | Sends unexpected errors to Sentry or a compatible server. See [Monitoring](./docs/monitoring.md) | *(empty)* |
-| `USAGE_RETENTION_DAYS` | Days to keep the log of model calls. `0` means forever | `400` |
-| `UPLOADS_PER_HOUR` | Uploads and imports for each user. `0` means no limit, also below | `60` |
-| `QUERIES_PER_HOUR` | Questions, queries and analyses for each user | `600` |
-| `SANDBOX_MINUTES_PER_DAY` | Python analysis time for each user | `30` |
-| `STORAGE_MB_PER_USER` | Total size of a user's uploaded files | `5000` |
-
-Rate limits and quotas are counted in the memory of the API process, so run one process, as the Docker setup does. More of them need a shared store such as Redis.
+- [All settings](./docs/configuration.md): database, limits, key storage, demo, payments
+- [Using the API](./docs/api.md): signing in, testing a model, usage and costs. The full list of routes is at http://localhost:8000/docs while the backend runs
 
 > **Never commit `.env` files or API keys.** `.env` is listed in `.gitignore`.
 
@@ -304,6 +276,7 @@ Rate limits and quotas are counted in the memory of the API process, so run one 
 
 - [Quickstart](./docs/quickstart.md) and [questions and answers](./docs/faq.md)
 - [Dashboards, sharing, imports, metrics and privacy](./docs/features.md)
+- [Settings](./docs/configuration.md) and [the API](./docs/api.md)
 - [Providers](./docs/providers.md) and [local models](./docs/local-models.md)
 - [Selling Pro with Razorpay](./docs/payments.md)
 - [What is kept, for how long, and backups](./docs/data.md)
@@ -344,7 +317,7 @@ Model names and capabilities change often. Check your provider's current documen
 cd backend && pytest
 
 # Frontend
-cd frontend && npm test
+cd frontend && npm run lint && npm test -- --run
 
 # End-to-end, in a browser: starts its own copy of the app, and needs no model key
 cd frontend && npx playwright install chromium && npm run e2e
@@ -353,16 +326,7 @@ cd frontend && npx playwright install chromium && npm run e2e
 cd backend && python -m benchmarks.run --model <provider/model>
 ```
 
-The benchmark suite scores each model on whether the **executed result** matches a known answer. It is how we tune prompts for small models. Results and what we learned are in [docs/benchmarks.md](./docs/benchmarks.md).
-
-Run it from `backend/`. Repeat `--model` to compare models. API keys are read from `<PROVIDER>_API_KEY` environment variables (for example `OPENAI_API_KEY`), and Ollama needs none.
-
-```bash
-python -m benchmarks.run --model ollama/llama3.1:8b --output benchmarks/results/llama.json
-python -m benchmarks.run --model openai/<model> --limit 5
-```
-
-The report shows accuracy (overall and per difficulty), SQL repair retries, median latency, tokens and estimated cost. `--suite hard` uses messy data, `--suite untidy` values that need cleaning and `--suite tables` joins, `--repeat 3` runs everything three times and shows the mean and the range. `--dataset`, `--difficulty` and `--limit` select questions, `--delay` spaces them out for rate-limited keys, and `--api-base` sets a custom server URL. `--profile plain` turns off the per-model tuning, `--set OPTION=VALUE` changes one option, and `--fallback` adds a backup model. Ambiguous questions pass only if the model asks for clarification. The Python analysis path is off during benchmarks, and hosted models are billed for every run.
+The benchmark suite scores each model on whether the **executed result** matches a known answer. It is how we tune prompts for small models. Results, what we learned and every option are in [docs/benchmarks.md](./docs/benchmarks.md).
 
 ---
 
@@ -379,20 +343,14 @@ The report shows accuracy (overall and per difficulty), SQL repair retries, medi
 - [x] Profiles for small models, and a benchmark of local and hosted models with repeated runs
 - [x] Questions that join several datasets, and choices when a question is vague
 
+- [x] `v1.0.0`, the first release
+
 **Next**
 
-- [ ] `v1.0.0` and a public server
+- [ ] A public server
 - [ ] Multi-user workspaces
 
 Full details in [PLAN.md](./PLAN.md).
-
----
-
-## 🤝 Contributing
-
-Contributions are welcome. [CONTRIBUTING.md](./CONTRIBUTING.md) explains the setup, the checks and what a pull request needs.
-
-Something broken, an idea, a question, or just an opinion? [Open an issue](https://github.com/Slok9931/OpenAnalyst/issues/new/choose) and pick a form. Security problems go in [a private report](./SECURITY.md).
 
 ---
 

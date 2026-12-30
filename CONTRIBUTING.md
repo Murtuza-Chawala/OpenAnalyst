@@ -9,6 +9,21 @@ Report security problems [privately](SECURITY.md).
 For a small fix, open a pull request. For anything larger, open an issue first, so that nobody spends a
 weekend on something that does not fit. [PLAN.md](PLAN.md) shows what is done and what is next.
 
+## Get the code
+
+1. [Fork the repository](https://github.com/Slok9931/OpenAnalyst/fork) on GitHub.
+2. Clone your fork and start a branch from `dev`. New work lands there first, and `main` can be behind.
+
+```bash
+git clone https://github.com/<your-name>/OpenAnalyst.git
+cd OpenAnalyst
+git remote add upstream https://github.com/Slok9931/OpenAnalyst.git
+git fetch upstream
+git checkout --no-track -b fix/short-name upstream/dev
+```
+
+If `dev` moves on while you work, run `git fetch upstream && git merge upstream/dev`.
+
 ## Set up
 
 You need Python 3.11 or newer and Node.js 22.12 or newer. The [quickstart](docs/quickstart.md) starts the app.
@@ -44,7 +59,7 @@ Tests that need Docker are skipped when it is not running. GitHub runs everythin
 | A database model | Add a migration in `backend/migrations/versions/` |
 | A route that needs no sign-in | Add it to `PUBLIC_API_PATHS` and to the list in `tests/test_attacks.py` |
 | A prompt | Run the [benchmark](docs/benchmarks.md) before and after, and put both results in the pull request |
-| A setting | Add it to `backend/.env.example` and to the table in the README |
+| A setting | Add it to `backend/.env.example` and to `docs/configuration.md` |
 
 ## Rules that keep answers trustworthy
 
@@ -56,8 +71,12 @@ Tests that need Docker are skipped when it is not running. GitHub runs everythin
 
 ## Pull requests
 
-- Branch from `dev` and open the pull request against `dev`.
+- Push your branch with `git push -u origin fix/short-name`, then
+  open the pull request against `dev`. GitHub suggests `main` as the base, so change it.
 - One topic for each pull request, with a test that fails without your change.
 - Start the title with `feat:`, `fix:`, `docs:`, `test:` or `ci:`, like the existing commits.
+
+If this is your first pull request here, the checks wait until a maintainer approves them. They look stuck, but nothing is wrong,
+and you don't have to do anything.
 
 By contributing you agree that your work is published under the [MIT License](LICENSE).
