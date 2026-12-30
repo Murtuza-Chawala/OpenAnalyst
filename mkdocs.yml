@@ -35,6 +35,7 @@ nav:
       - Feature guide: features.md
       - Model benchmarks: benchmarks.md
   - Run a server:
+      - Settings: configuration.md
       - Deploy on Oracle Cloud: deploy-oracle.md
       - Let people try it: demo.md
       - Monitoring: monitoring.md
@@ -43,6 +44,7 @@ nav:
       - Performance: performance.md
       - Releasing: releasing.md
   - Security: security.md
+  - Using the API: api.md
   - Decisions:
       - Where keys are kept: decisions/0001-key-storage.md
       - Sandbox: decisions/0002-sandbox.md

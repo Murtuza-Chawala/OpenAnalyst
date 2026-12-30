@@ -128,6 +128,20 @@ python -m benchmarks.run --model ollama/qwen2.5-coder:3b --repeat 3           # 
 python -m benchmarks.run --model ollama/qwen2.5-coder:3b --fallback openai/<model>
 ```
 
+Repeat `--model` to compare models. Keys are read from variables such as `OPENAI_API_KEY`, and Ollama needs none. Hosted models are billed for every run.
+
+| Option | What it does |
+|---|---|
+| `--output <file>` | Saves the report |
+| `--dataset`, `--difficulty`, `--limit` | Select questions |
+| `--delay` | Waits between questions, for keys with a rate limit |
+| `--api-base` | The address of your own server |
+| `--profile plain` | Turns off the tuning for each model |
+| `--set OPTION=VALUE` | Changes one option |
+| `--fallback` | Adds a backup model |
+
+The report shows the share of correct answers, also by difficulty, repaired queries, the median time, tokens and estimated cost. The Python analysis path is off during benchmarks.
+
 To run hosted models from GitHub, store the key as a secret such as `GROQ_API_KEY` and start the **Benchmark** workflow with, for example, `groq/openai/gpt-oss-20b` under `hosted`.
 
 A 7B model needs about 16 GB of RAM to run comfortably next to other apps. On a smaller machine, use the Benchmark workflow in GitHub Actions.
