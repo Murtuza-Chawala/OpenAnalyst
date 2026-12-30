@@ -28,11 +28,11 @@ Measured on questions with known answers. Each score is the mean of two or three
 | `qwen2.5-coder:3b` | 80% | 60% | 67% | 45% | 22 of 22 |
 | `qwen2.5-coder:7b` | 81% | 62% | 92% | 79% | 22 of 22 |
 | `llama3.1:8b` | 76% | 62% | 81% | 55% | 22 of 22 |
-| `gpt-oss-20b` (hosted) | – | 77%* | 100% | – | 12 of 12 |
-| `gpt-oss-120b` (hosted) | – | 81%* | 100% | – | 12 of 12 |
-| `qwen3.8-27b` (hosted) | – | 85%* | 100% | – | 12 of 12 |
+| `gpt-oss-20b` (hosted) | – | 88% | 100% | – | 12 of 12 |
+| `gpt-oss-120b` (hosted) | – | 88% | 100% | – | 12 of 12 |
+| `qwen3.8-27b` (hosted) | – | 96% | 100% | – | 12 of 12 |
 
-\*Measured before the app told models how to clean values. That advice raised the scores on untidy values from 0–42% to the ones shown, except for the smallest model.
+The app tells models how to clean values. That advice raised the scores on untidy values from 0–42% to the ones shown, except for the smallest model.
 
 Before the app looked for vague questions itself, three of the four local models asked about none of them. Where the answers fail and how it is measured: [benchmarks](./docs/benchmarks.md).
 

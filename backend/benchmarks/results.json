@@ -1,6 +1,6 @@
 {
  "prompt_fingerprint": "e1a1f1341a94b2a8",
- "date": "2026-12-27",
+ "date": "2026-12-30",
  "current": [
   {
    "what": "tidy tables, whose prompts have not changed since",
@@ -599,6 +599,91 @@
      "total_tokens": [
       17501,
       17501
+     ]
+    }
+   ]
+  },
+  {
+   "what": "messy tables, hosted models on Groq",
+   "source": [
+    "https://github.com/Slok9931/OpenAnalyst/actions/runs/52190843914",
+    "https://github.com/Slok9931/OpenAnalyst/actions/runs/52769191920"
+   ],
+   "results": [
+    {
+     "setup": "hard",
+     "model": "groq/openai/gpt-oss-120b",
+     "correct": [
+      22,
+      24
+     ],
+     "questions": 26,
+     "vague_asked": [
+      12,
+      12
+     ],
+     "vague_questions": 12,
+     "causes": {
+      "wrong_filter": 6
+     },
+     "retries": [
+      0,
+      0
+     ],
+     "total_tokens": [
+      44699,
+      44124
+     ]
+    },
+    {
+     "setup": "hard",
+     "model": "groq/openai/gpt-oss-20b",
+     "correct": [
+      23,
+      23
+     ],
+     "questions": 26,
+     "vague_asked": [
+      12,
+      12
+     ],
+     "vague_questions": 12,
+     "causes": {
+      "wrong_filter": 4,
+      "wrong_calculation": 2
+     },
+     "retries": [
+      0,
+      0
+     ],
+     "total_tokens": [
+      44672,
+      45802
+     ]
+    },
+    {
+     "setup": "hard",
+     "model": "groq/qwen/qwen3.8-27b",
+     "correct": [
+      25,
+      25
+     ],
+     "questions": 26,
+     "vague_asked": [
+      12,
+      12
+     ],
+     "vague_questions": 12,
+     "causes": {
+      "wrong_calculation": 2
+     },
+     "retries": [
+      0,
+      0
+     ],
+     "total_tokens": [
+      35577,
+      36008
      ]
     }
    ]
