@@ -43,7 +43,7 @@ def test_names_are_short_safe_and_different() -> None:
     names = name_tables(["Customers (2025).csv", "2024 sales.xlsx", "Order", "ordér", "dataset"])
 
     assert names == ["customers_2025", "t_2024_sales", "order_2", "ord_r", "dataset_2"]
-    assert name_tables(["a.csv", "A.csv", "", "x" * 90]) == ["a", "a_2", "table_2", "x" * 40]
+    assert name_tables(["a.csv", "A.tsv", "", "x" * 90]) == ["a", "a_2", "table_2", "x" * 40]
 
 
 def test_finds_the_key_under_another_name_and_says_what_repeats(tmp_path: Path) -> None:
