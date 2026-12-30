@@ -9,10 +9,14 @@ export function fileName(header: string | null, fallback: string): string {
 /** Fetch a file with the access token, which a plain link cannot send, and save it. */
 export async function download(path: string, fallback: string): Promise<void> {
   const response = await request(path);
-  const url = URL.createObjectURL(await response.blob());
+  saveBlob(await response.blob(), fileName(response.headers.get('Content-Disposition'), fallback));
+}
+
+export function saveBlob(blob: Blob, name: string): void {
+  const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
-  link.download = fileName(response.headers.get('Content-Disposition'), fallback);
+  link.download = name;
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }
